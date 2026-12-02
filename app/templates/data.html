@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} data{% endblock %}
+{% block page %}data{% endblock %}
+{% block topbar %}
+<div class="crumbs"><a href="/pipelines/{{ p.id }}">{{ p.name }}</a><span class="sep">/</span><span>Table</span></div>
+<span class="spacer"></span>
+<a class="btn btn-light" href="/pipelines/{{ p.id }}/load">Load a file <span class="arrow">→</span></a>
+{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <div class="eyebrow">inlet_data.{{ p.target_table }}</div>
+  <h1 class="display"><span><span data-count style="display:inline">{{ total }}</span> clean rows.</span><span class="g">Each one knows where it came from.</span></h1>
+</div></div>
+
+<div class="chips">
+  <a class="chip {{ 'on' if not run }}" href="/pipelines/{{ p.id }}/data">All rows</a>
+  {% if run %}<a class="chip on" href="/runs/{{ run }}">Run #{{ run }}</a>{% endif %}
+</div>
+
+{% if rows %}
+<div class="table-wrap"><table class="data">
+  <thead><tr>{% for c, kind in columns %}<th>{{ c }}</th>{% endfor %}<th>Came from<button type="button" class="hint" data-tip="The file and line this row was loaded from." aria-label="The file and line this row was loaded from."></button></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    {% for c, kind in columns %}<td title="{{ row[c]|cell(kind) }}">{{ row[c]|cell(kind) }}</td>{% endfor %}
+    <td><a class="sys" href="/runs/{{ row._run_id }}">{{ row._source_file }} · line {{ row._source_line }}</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="empty">Empty. <a href="/pipelines/{{ p.id }}/load" style="color:#fff;text-decoration:underline">Load a file</a></div>
+{% endif %}
+{% endblock %}

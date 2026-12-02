@@ -1,0 +1,54 @@
+{% macro status(s) -%}
+<span class="status {{ s }}"><span class="pulse {{ 'green' if s == 'success' else ('grey' if s in ('undone','skipped') else '') }} {{ 'live' if s == 'running' }}" aria-hidden="true"></span>{{ {'success':'Loaded','partial':'Partly loaded','failed':'Failed','blocked':'Needs review','skipped':'Skipped','undone':'Undone','running':'Running'}.get(s, s) }}</span>
+{%- endmacro %}
+
+{% macro stepper(steps, active) -%}
+<ol class="stepper" aria-label="Progress" style="list-style:none;margin:0;padding:0">
+  {% for s in steps %}
+  <li class="st {{ 'done' if loop.index0 < active else ('now' if loop.index0 == active) }}" {{ 'aria-current=step' if loop.index0 == active }}>
+    <span class="num" aria-hidden="true">{{ '✓' if loop.index0 < active else loop.index }}</span>{{ s }}
+  </li>
+  {% endfor %}
+</ol>
+{%- endmacro %}
+
+{% macro arrow() -%}
+<span class="corner-arrow" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 9L9 3M4 3h5v5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>
+{%- endmacro %}
+
+{% macro sparkline(values) -%}
+{% if values and values|length > 1 %}
+{% set mx = (values|max) or 1 %}
+<svg class="spark" viewBox="0 0 {{ (values|length - 1) * 10 }} 40" preserveAspectRatio="none" aria-hidden="true">
+  <polyline pathLength="1" fill="none" stroke="#a0ca92" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"
+    points="{% for v in values %}{{ loop.index0 * 10 }},{{ 37 - (v / mx * 32) }} {% endfor %}"/>
+</svg>
+{% endif %}
+{%- endmacro %}
+
+{% macro run_item(r) -%}
+<a class="rail-item" href="/runs/{{ r.id }}">
+  <span class="rail-icon" aria-hidden="true"><span class="pulse {{ 'green' if r.status == 'success' else ('grey' if r.status in ('undone','skipped') else '') }}"></span></span>
+  <span class="rail-text">
+    <small>{{ r.pipeline_name }} · {{ r.started_at|ago }}{% if r.trigger_type == 'inbox' %} · auto{% endif %}</small>
+    <div>{% if r.status in ('success','partial') %}+{{ (r.inserted + r.updated)|num }} rows{% else %}{{ {'failed':'Failed','blocked':'Needs review','skipped':'Duplicate file skipped','undone':'Undone','running':'Running'}[r.status] }}{% endif %} <span class="muted">· {{ r.file_name }}</span></div>
+  </span>
+</a>
+{%- endmacro %}
+
+{% macro sql_block(title, sql) -%}
+<div class="frame">
+  <div class="frame-bar"><i></i><i></i><i></i><span class="title">{{ title }}</span></div>
+  <pre>{{ sql }}</pre>
+</div>
+{%- endmacro %}
+
+{% macro file_icon() -%}
+<svg class="drop-icon" viewBox="0 0 56 64" fill="none" aria-hidden="true"><path d="M6 2h30l14 14v44a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#1d1a18" stroke="#3d3a39"/><path d="M36 2v14h14" stroke="#3d3a39"/><path d="M14 30h28M14 38h28M14 46h18" stroke="#a0ca92" stroke-width="2" stroke-linecap="round"/></svg>
+{%- endmacro %}
+
+{% macro copy_path(path) -%}
+<button type="button" class="copy-btn" data-copy="{{ path }}" title="{{ path }}" aria-label="Copy folder path">
+  <code>…/{{ path.split('/')[-3:]|join('/') }}</code><span class="ico">Copy</span>
+</button>
+{%- endmacro %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Check columns{% endblock %}
+{% block page %}review{% endblock %}
+{% block topbar %}
+{{ m.stepper(["Sample file", "Check columns", "Load"], 1) }}
+{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <div class="eyebrow">{{ filename }} · {{ extracted.rows|length }} rows · {{ extracted.encoding }}</div>
+  <h1 class="display"><span>Here's what Inlet found.</span><span class="g">Fix anything that looks off.</span></h1>
+</div></div>
+
+{% if error %}<div class="alert warn"><span class="pulse"></span><span>{{ error }}</span></div>{% endif %}
+{% if extracted.notes %}<ul class="notes" style="margin-bottom:28px">{% for n in extracted.notes %}<li><span class="pulse green"></span>{{ n }}</li>{% endfor %}</ul>{% endif %}
+
+<form method="post" action="/new/create">
+  <input type="hidden" name="token" value="{{ token }}">
+  <div class="form-grid" style="margin-bottom:28px">
+    <label class="field"><span>Name</span><input type="text" name="name" value="{{ suggested_name }}" required maxlength="100"></label>
+    <label class="field"><span>Note (optional)</span><input type="text" name="description" maxlength="255" placeholder="e.g. Every Monday from the seller portal"></label>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th></th><th>Column</th><th>Saved as</th>
+        <th id="tour-types">Type<button type="button" class="hint" data-tip="How values are cleaned. Inlet guessed this from the sample." aria-label="How values are cleaned. Inlet guessed this from the sample."></button></th>
+        <th>Required<button type="button" class="hint" data-tip="Rows missing this value are set aside." aria-label="Rows missing this value are set aside."></button></th>
+        <th id="tour-key">Unique key<button type="button" class="hint" data-tip="Identifies a row, like Order ID. Same key again = update, not duplicate." aria-label="Identifies a row, like Order ID. Same key again = update, not duplicate."></button></th>
+        <th>Sample values</th>
+      </tr></thead>
+      <tbody>
+      {% for c in columns %}
+      <tr data-row>
+        <td><input type="checkbox" name="inc_{{ loop.index0 }}" value="1" checked data-keep title="Keep this column"></td>
+        <td class="nowrap" style="font-weight:500">{{ c.header }}<div class="sys" style="margin-top:3px">{{ c.null_pct }}% empty</div></td>
+        <td style="min-width:150px"><input class="small" type="text" name="name_{{ loop.index0 }}" value="{{ c.name }}"></td>
+        <td style="min-width:170px">
+          <select class="small" name="type_{{ loop.index0 }}">
+            {% for k, label in type_labels.items() %}<option value="{{ k }}" {{ 'selected' if k == c.type }}>{{ label }}</option>{% endfor %}
+          </select>
+          {% if c.confidence < 100 %}<div class="sys" style="margin-top:4px;color:#ff8a4c">{{ c.confidence }}% fit</div>{% endif %}
+        </td>
+        <td><input type="checkbox" name="req_{{ loop.index0 }}" value="1" {{ 'checked' if c.suggest_key }}></td>
+        <td><input type="checkbox" name="key_{{ loop.index0 }}" value="1" {{ 'checked' if c.suggest_key }}></td>
+        <td style="min-width:240px">
+          <div class="samples-row">{% for s in c.samples[:3] %}<span class="sample-val" title="{{ s }}">{{ s }}</span>{% endfor %}</div>
+          {% if c.issues %}<ul class="issues">{% for i in c.issues %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+          <input type="hidden" name="meta_{{ loop.index0 }}" value="{{ c.meta }}">
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <details class="sql section-block" style="margin-top:20px">
+    <summary class="btn btn-ghost">Peek at the file</summary>
+    <div class="table-wrap" style="margin-top:12px"><table class="data">
+      <thead><tr><th>Line</th>{% for h in extracted.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for line, cells in preview %}<tr><td class="mono muted">{{ line }}</td>{% for v in cells[:extracted.headers|length] %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+
+  <div class="bone section-block" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:28px">
+    <div style="flex:1;min-width:240px">
+      <div style="font-weight:500;font-size:18px;letter-spacing:-.02em">Looks right?</div>
+      <div class="muted">Inlet creates the MySQL table. You'll check the data before anything loads.</div>
+    </div>
+    <button class="btn btn-light" type="submit" id="tour-create">Create table <span class="arrow">→</span></button>
+  </div>
+</form>
+{% endblock %}

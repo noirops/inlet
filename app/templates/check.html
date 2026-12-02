@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Check file{% endblock %}
+{% block page %}check{% endblock %}
+{% block topbar %}
+<div class="crumbs"><a href="/pipelines/{{ p.id }}">{{ p.name }}</a><span class="sep">/</span></div>
+{% if first %}{{ m.stepper(["Sample file", "Check columns", "Load"], 2) }}{% else %}{{ m.stepper(["New file", "Check", "Report"], 1) }}{% endif %}
+{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <div class="eyebrow">{{ filename }} · dry run, nothing saved yet</div>
+  <h1 class="display"><span>Ready to load.</span><span class="g">Here's what will happen.</span></h1>
+</div></div>
+
+{% if r.duplicate_of %}
+<div class="alert warn"><span class="pulse"></span><span><b>Already loaded</b> in <a href="/runs/{{ r.duplicate_of.id }}" style="text-decoration:underline">run #{{ r.duplicate_of.id }}</a>. Loading again changes nothing.</span></div>
+{% endif %}
+{% if r.missing_required %}
+<div class="alert warn"><span class="pulse"></span><span><b>Can't find:</b> {{ r.missing_required|join(', ') }}. Pick it on the right.</span></div>
+{% elif rechecked %}
+<div class="alert ok"><span class="pulse green"></span><span>Checked again.</span></div>
+{% endif %}
+
+<div class="metrics" id="tour-dry">
+  <div class="metric"><div class="label"><span class="pulse green"></span>New</div><div class="value" data-count>{{ r.new }}</div></div>
+  <div class="metric"><div class="label"><span class="pulse white"></span>Changed</div><div class="value" data-count>{{ r.changed }}</div></div>
+  <div class="metric"><div class="label"><span class="pulse grey"></span>Unchanged</div><div class="value" data-count>{{ r.unchanged }}</div></div>
+  <div class="metric"><div class="label"><span class="pulse"></span>Set aside</div><div class="value" data-count>{{ r.invalid }}</div></div>
+</div>
+
+<form method="post" action="/pipelines/{{ p.id }}/check">
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="first" value="{{ first }}">
+
+  <div class="section-block">
+    <h2 class="section">Column matching<button type="button" class="hint" data-tip="Each line connects a column in this file to your pipeline. Change any match on the right." aria-label="Each line connects a column in this file to your pipeline. Change any match on the right."></button></h2>
+    <div class="mapper" id="mapper">
+      <svg class="wires"></svg>
+      <div class="mcol">
+        <div class="mcol-h">In this file</div>
+        {% for h in r.extracted.headers %}<div class="mchip src" data-h="{{ h }}">{{ h }}</div>{% endfor %}
+      </div>
+      <div></div>
+      <div class="mcol">
+        <div class="mcol-h">Your pipeline</div>
+        {% for c in p.contract.columns %}
+        {% set mt = r.match.mapping[c.name] %}
+        {% set current = r.chosen.get(c.name) %}
+        <div class="mchip dst {{ 'req' if c.required }}" data-method="{{ (mt.method if mt and mt.header == current else ('chosen' if current else 'none')) }}">
+          <span title="{{ c.name }}">{{ c.name }}</span>{% if c.key %}<span class="req-tag">key</span>{% elif c.required %}<span class="req-tag">req</span>{% endif %}
+          <select class="small" name="map_{{ c.name }}" data-map data-initial="{{ current or '' }}">
+            <option value="">— missing —</option>
+            {% for h in r.extracted.headers %}<option value="{{ h }}" {{ 'selected' if h == current }}>{{ h }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="mlegend">
+      <span><i style="background:#eeeeee"></i>Same name</span>
+      <span><i style="background:#a0ca92"></i>Learned or synonym</span>
+      <span><i style="background:repeating-linear-gradient(90deg,#b8b3b0 0 4px,transparent 4px 7px)"></i>Similar spelling</span>
+      <span><i style="background:#ee6018"></i>Missing</span>
+    </div>
+    <div class="alert warn dup-warn" id="dup-warn" role="alert"><span class="pulse" aria-hidden="true"></span><span>Two pipeline columns use the same file column. Pick a different one for each.</span></div>
+  </div>
+
+  {% set notes = r.extracted.notes + r.format_notes %}
+  {% if notes or r.duplicates_in_file %}
+  <div class="section-block">
+    <h2 class="section">Fixed automatically</h2>
+    <ul class="notes">
+      {% for n in notes %}<li><span class="pulse green"></span>{{ n }}</li>{% endfor %}
+      {% if r.duplicates_in_file %}<li><span class="pulse green"></span>{{ r.duplicates_in_file }} repeated row(s) merged</li>{% endif %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if r.bad_examples %}
+  <div class="section-block">
+    <h2 class="section"><span class="pulse"></span>Will be set aside <span class="count">{{ r.invalid }}</span></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Line</th><th>Why</th></tr></thead>
+      <tbody>{% for line, raw, errs in r.bad_examples %}<tr><td class="mono muted">{{ line }}</td><td style="color:var(--signal-orange-ink)">{{ errs|join(' · ') }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  {% endif %}
+
+  <div class="bone section-block" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px">
+      <div style="font-weight:500;font-size:18px;letter-spacing:-.02em">{% if r.missing_required %}Match the missing column first.{% else %}{{ r.valid|num }} rows → <code>{{ p.target_table }}</code>{% endif %}</div>
+      <div class="muted">One transaction. All of it lands, or none of it.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" type="submit">Check again</button>
+      <button class="btn btn-light" type="submit" id="tour-load" formaction="/pipelines/{{ p.id }}/execute" {{ 'disabled' if r.missing_required }}>Load into MySQL <span class="arrow">→</span></button>
+    </div>
+  </div>
+</form>
+{% endblock %}

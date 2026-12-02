@@ -1,0 +1,22 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Deploys the Inlet web app. The MySQL database runs on Aiven (free plan);
+# paste its Service URI and CA certificate into the two secret variables below.
+services:
+  - type: web
+    name: inlet
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*" --workers 1 --timeout-keep-alive 30
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: INLET_ENV
+        value: production
+      - key: INLET_DATABASE_URL        # Aiven → Service URI (mysql://avnadmin:…@…:…/defaultdb?ssl-mode=REQUIRED)
+        sync: false
+      - key: INLET_DB_SSL_CA           # Aiven → CA certificate (the full -----BEGIN CERTIFICATE----- text)
+        sync: false

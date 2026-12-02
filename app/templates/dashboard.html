@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Dashboard{% endblock %}
+{% block page %}dashboard{% endblock %}
+{% block body_attrs %}data-live{% endblock %}
+{% block topbar %}
+<span class="tb-title">Dashboard</span><span class="spacer"></span>
+<a class="btn btn-light" href="/new">New pipeline <span class="arrow" aria-hidden="true">→</span></a>
+{% endblock %}
+{% block content %}
+{% set n_done = (1 if pipelines else 0) + (1 if totals.files else 0) + (1 if auto_runs else 0) %}
+<div class="page-head"><div class="grow">
+  <div class="eyebrow"><span class="pulse {{ 'green' if n_done == 3 else '' }}" aria-hidden="true"></span>{{ 'All set' if n_done == 3 else '%d of 3 done' % n_done }}</div>
+  <h1 class="display"><span>{{ 'Your data, on autopilot.' if n_done == 3 else 'Messy files in.' }}</span><span class="g">{{ 'Drop a file, it loads itself.' if n_done == 3 else 'Clean MySQL out.' }}</span></h1>
+</div></div>
+
+<section class="bone" id="journey-card" aria-label="Getting started">
+  {% if n_done == 3 %}
+  <div class="journey-done">
+    <span class="ticks" aria-hidden="true"><span>✓</span><span>✓</span><span>✓</span></span>
+    <span><b>Taught, loaded, hands-free.</b> <span class="muted">Every step is done.</span></span>
+  </div>
+  {% else %}
+  <div class="journey">
+    {% set steps = [
+      ('Teach it once', 'Upload one sample file.', '/new', 'Start', pipelines),
+      ('Load a file', 'Upload the next one.', ('/pipelines/%s/load' % first_pid) if first_pid else '/new', 'Load', totals.files),
+      ('Go hands-free', 'Drop files in a folder.', ('/pipelines/%s' % first_pid) if first_pid else '/new', 'Open folder', auto_runs),
+    ] %}
+    {% set ns = namespace(next_set=false) %}
+    {% for title, text, href, label, done in steps %}
+    {% set is_next = not done and not ns.next_set %}{% if is_next %}{% set ns.next_set = true %}{% endif %}
+    <div class="jstep {{ 'done' if done else ('next' if is_next) }}">
+      <span class="jdot" aria-hidden="true">{{ '✓' if done else loop.index }}</span>
+      <h2 style="margin:14px 0 4px;font:500 16px/1.3 var(--font-sans)">{{ title }}{% if done %}<span class="sr-only"> (done)</span>{% endif %}</h2><p>{{ text }}</p>
+      {% if is_next %}<a class="btn btn-light" href="{{ href }}">{{ label }} <span class="arrow" aria-hidden="true">→</span></a>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<div class="section-block metrics">
+  <div class="metric"><div class="label">Pipelines</div><div class="value" data-count>{{ pipelines|length }}</div></div>
+  <div class="metric"><div class="label">Files processed</div><div class="value" data-count>{{ totals.files }}</div></div>
+  <div class="metric"><div class="label"><span class="pulse green" aria-hidden="true"></span>Rows in MySQL</div><div class="value" data-count>{{ rows_total }}</div>{{ m.sparkline(spark) }}</div>
+  <div class="metric"><div class="label"><span class="pulse" aria-hidden="true"></span>Set aside</div><div class="value" data-count>{{ totals.quarantined }}</div></div>
+</div>
+
+<div class="section-block layout-rail">
+  <section id="pipes" aria-labelledby="pipes-h">
+    <h2 class="section" id="pipes-h">Pipelines <span class="count">{{ pipelines|length }}</span></h2>
+    {% if pipelines %}
+    <div class="grid-2">
+      {% for p in pipelines %}
+      <a class="card pcard" href="/pipelines/{{ p.id }}">
+        <div class="eyebrow">{{ p.target_table }}</div>
+        <h3>{{ p.name }}</h3>
+        <div class="stats">
+          <div>Rows<b data-count>{{ p.rows }}</b></div>
+          <div>Runs<b>{{ p.total_runs }}</b></div>
+          <div>Set aside<b>{{ p.rows_quarantined }}</b></div>
+        </div>
+        <div class="foot">
+          {% if p.last_status %}{{ m.status(p.last_status) }}<span class="muted" style="font-size:12.5px;flex:1">{{ p.last_run_at|ago }}</span>{% else %}<span class="status"><span class="pulse grey" aria-hidden="true"></span>No files yet</span><span style="flex:1"></span>{% endif %}
+          {{ m.arrow() }}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No pipelines yet. <a href="/new">Create the first one</a></div>
+    {% endif %}
+  </section>
+
+  <aside class="rail" id="recent" aria-labelledby="recent-h">
+    <div class="rail-head"><h2 class="section" id="recent-h" style="margin:0"><span class="pulse green live" aria-hidden="true"></span>Live activity</h2><a class="chip-btn" href="/runs">All runs</a></div>
+    <div class="rail-list">{% for r in runs %}{{ m.run_item(r) }}{% else %}<div class="rail-empty">Nothing yet. Load a file and it shows up here.</div>{% endfor %}</div>
+  </aside>
+</div>
+{% endblock %}

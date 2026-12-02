@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Sample files{% endblock %}
+{% block page %}samples{% endblock %}
+{% block topbar %}<span class="tb-title">Sample files</span>{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <h1 class="display"><span>Real-world mess.</span><span class="g">Ready to try.</span></h1>
+</div></div>
+<div class="grid-2">
+  {% for s in samples %}
+  <article class="card pcard">
+    <div class="eyebrow">{{ s.domain }}</div>
+    <h2 style="margin:0;font:400 22px/1.15 var(--font-sans);letter-spacing:-.025em">{{ s.title }}</h2>
+    <p>{{ s.story }}</p>
+    <div class="samples-row">{% for t in s.tags %}<span class="badge">{{ t }}</span>{% endfor %}</div>
+    <div class="foot">
+      <button type="button" class="btn btn-ghost" data-inspect="sample:{{ s.file }}">Inspect</button>
+      <a class="btn btn-ghost" href="/samples/{{ s.file }}" download>Download</a>
+      <form method="post" action="/new" style="margin:0"><input type="hidden" name="sample" value="{{ s.file }}"><button class="btn btn-light" type="submit">Use <span class="arrow" aria-hidden="true">→</span></button></form>
+    </div>
+  </article>
+  {% endfor %}
+  <a class="card pcard card-new hover" href="/new">
+    <div class="eyebrow">Your own</div>
+    <h2 style="margin:0;font:400 22px/1.15 var(--font-sans);letter-spacing:-.025em">Drop your own CSV</h2>
+    <p>Any file you receive regularly.</p>
+    <div class="foot"><span class="muted">Starts a new pipeline</span>{{ m.arrow() }}</div>
+  </a>
+</div>
+{% endblock %}

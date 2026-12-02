@@ -1,0 +1,66 @@
+﻿Order ID,Order Date,Cust. Name,Phone,Email,City,Product,Qty,Unit Price,Amount (₹),Order Status,Discount
+OD-1046,2026-03-06,Rohan Singh,8286675347,rohan.singh72@outlook.com,Jaipur,LED Desk Lamp,1,999.00,999.00,Delivered,10%
+OD-1047,2026-03-06,Kavya Joshi,6592123636,kavya.joshi4@outlook.com,Delhi,Laptop Backpack,1,1799.00,"Rs. 1,799.00",Delivered,5%
+OD-1048,2026-03-06,Saanvi Patel,6787457212,saanvi.patel72@gmail.com,Pune,Gaming Laptop,2,124999.00,249998.00,Shipped,10%
+OD-1049,2026-03-06,Riya Kapoor,8417758881,riya.kapoor36@yahoo.in,Jalandhar,Notebook Set,1,249.00,249.00,Delivered,10%
+OD-1050,2026-03-06,Simran Sharma,9916979780,simran.sharma20@yahoo.in,Delhi,Cotton Kurta,2,899.00,"Rs. 1,798.00",Delivered,10%
+OD-1051,2026-03-06,Ananya Nair,8001981524,ananya.nair61@gmail.com,Pune,Cotton Kurta,1,899.00,899.00,Processing,5%
+OD-1052,2026-03-06,Priya Joshi,7856073927,priya.joshi25@gmail.com,Kochi,Laptop Backpack,2,1799.00,3598.00,Shipped,10%
+OD-1053,2026-03-06,Simran Nair,6736087243,simran.nair67@yahoo.in,Bengaluru,LED Desk Lamp,2,999.00,"Rs. 1,998.00",Delivered,0
+OD-1054,2026-03-06,Simran Sharma,7819539182,simran.sharma59@yahoo.in,Ludhiana,Gaming Laptop,2,124999.00,249998.00,Delivered,5%
+OD-1055,2026-03-07,Vihaan Nair,7042845142,vihaan.nair5@gmail.com,Lucknow,Wireless Earbuds,1,1299.00,1299.00,Delivered,10%
+OD-1056,2026-03-07,Priya Mehta,9803704121,priya.mehta36@gmail.com,Jalandhar,Wireless Earbuds,1,1299.00,"Rs. 1,299.00",Delivered,5%
+OD-1057,2026-03-07,Rahul Chopra,8182889837,rahul.chopra7@outlook.com,Pune,Wireless Earbuds,2,1299.00,2598.00,Delivered,10%
+OD-1058,2026-03-07,Karan Nair,7006681792,karan.nair22@gmail.com,Delhi,LED Desk Lamp,1,999.00,999.00,Processing,10%
+OD-1059,2026-03-07,Kavya Mehta,8271051298,kavya.mehta32@yahoo.in,Delhi,Gaming Laptop,2,124999.00,"Rs. 2,49,998.00",Delivered,5%
+OD-1060,2026-03-07,Meera Gupta,6206176958,meera.gupta46@gmail.com,Kochi,LED Desk Lamp,2,999.00,1998.00,Delivered,5%
+OD-1061,2026-03-07,Saanvi Singh,7499924800,saanvi.singh44@outlook.com,Delhi,Cotton Kurta,2,899.00,1798.00,Processing,5%
+OD-1062,2026-03-07,Priya Kapoor,9298711209,priya.kapoor68@yahoo.in,Delhi,Cotton Kurta,1,899.00,Rs. 899.00,Shipped,5%
+OD-1063,2026-03-07,Saanvi Sharma,8260791135,saanvi.sharma57@gmail.com,Chandigarh,LED Desk Lamp,2,999.00,1998.00,Shipped,5%
+OD-1064,2026-03-08,Priya Malhotra,8479674521,priya.malhotra79@outlook.com,Jalandhar,LED Desk Lamp,3,999.00,2997.00,Delivered,5%
+OD-1065,2026-03-08,Kavya Joshi,9352136295,kavya.joshi83@outlook.com,Chandigarh,Smart Watch,3,3499.00,"Rs. 10,497.00",Delivered,0
+OD-1066,2026-03-08,Rahul Mehta,9457328409,rahul.mehta26@yahoo.in,Delhi,Smart Watch,2,3499.00,6998.00,Shipped,10%
+OD-1067,2026-03-08,Simran Gupta,9094098584,simran.gupta53@gmail.com,Lucknow,LED Desk Lamp,2,999.00,1998.00,Processing,5%
+OD-1068,2026-03-08,Arjun Malhotra,8568306866,arjun.malhotra80@yahoo.in,Mumbai,Notebook Set,2,249.00,Rs. 498.00,Processing,5%
+OD-1069,2026-03-08,Simran Nair,6133279672,simran.nair56@outlook.com,Mumbai,Gaming Laptop,3,124999.00,374997.00,Shipped,5%
+OD-1070,2026-03-08,Aarav Mehta,6361795816,aarav.mehta31@yahoo.in,Bengaluru,Cotton Kurta,1,899.00,899.00,Delivered,10%
+OD-1071,2026-03-08,Ananya Agarwal,7761138759,ananya.agarwal24@gmail.com,Ludhiana,Cotton Kurta,1,899.00,Rs. 899.00,Shipped,10%
+OD-1072,2026-03-08,Rohan Gupta,6862107617,rohan.gupta64@gmail.com,Jaipur,LED Desk Lamp,2,999.00,1998.00,Shipped,0
+OD-1073,2026-03-09,Kabir Joshi,9261488361,kabir.joshi45@gmail.com,Jalandhar,Cotton Kurta,1,899.00,899.00,Delivered,10%
+OD-1074,2026-03-09,Rahul Kapoor,9135161994,rahul.kapoor41@yahoo.in,Kochi,Smart Watch,1,3499.00,"Rs. 3,499.00",Processing,10%
+OD-1075,2026-03-09,Arjun Singh,7864089487,arjun.singh38@yahoo.in,Bengaluru,Notebook Set,2,249.00,498.00,Delivered,10%
+OD-1076,2026-03-09,Simran Iyer,8441930399,simran.iyer44@outlook.com,Pune,Steel Water Bottle,1,449.00,449.00,Processing,10%
+OD-1077,2026-03-09,Ananya Chopra,9979615679,ananya.chopra42@outlook.com,Chandigarh,Gaming Laptop,2,124999.00,"Rs. 2,49,998.00",Shipped,10%
+OD-1078,2026-03-09,Aarav Malhotra,8470567090,aarav.malhotra91@yahoo.in,Lucknow,Gaming Laptop,2,124999.00,249998.00,Processing,10%
+OD-1079,2026-03-09,Vivaan Verma,8644033013,vivaan.verma23@gmail.com,Pune,Gaming Laptop,2,124999.00,249998.00,Processing,10%
+OD-1080,2026-03-09,Karan Iyer,6421631111,karan.iyer76@outlook.com,Chandigarh,Cotton Kurta,3,899.00,"Rs. 2,697.00",Delivered,10%
+OD-1081,2026-03-09,Diya Iyer,6465873064,diya.iyer20@yahoo.in,Lucknow,Bluetooth Speaker,3,2499.00,7497.00,Delivered,5%
+OD-1082,2026-03-10,Rahul Nair,9967720412,rahul.nair56@gmail.com,Bengaluru,Wireless Earbuds,1,1299.00,1299.00,Processing,5%
+OD-1083,2026-03-10,Priya Mehta,7524013761,priya.mehta47@yahoo.in,Ludhiana,Notebook Set,1,249.00,Rs. 249.00,Delivered,0
+OD-1084,2026-03-10,Kabir Kapoor,7354148818,kabir.kapoor10@outlook.com,Mumbai,Cotton Kurta,1,899.00,899.00,Shipped,10%
+OD-1085,2026-03-10,Karan Reddy,7384164975,karan.reddy25@gmail.com,Delhi,Steel Water Bottle,1,449.00,449.00,Shipped,10%
+OD-1086,2026-03-10,Aryan Verma,8808534704,aryan.verma20@yahoo.in,Jaipur,Notebook Set,1,249.00,Rs. 249.00,Shipped,10%
+OD-1087,2026-03-10,Ananya Singh,8617544201,ananya.singh38@yahoo.in,Ludhiana,Smart Watch,1,3499.00,3499.00,Delivered,5%
+OD-1088,2026-03-10,Kavya Agarwal,6530514786,kavya.agarwal88@yahoo.in,Lucknow,Bluetooth Speaker,1,2499.00,2499.00,Processing,10%
+OD-1089,2026-03-10,Rahul Singh,9760553848,rahul.singh82@outlook.com,Pune,Wireless Earbuds,1,1299.00,"Rs. 1,299.00",Shipped,5%
+OD-1090,2026-03-10,Karan Bansal,6670907276,karan.bansal16@outlook.com,Pune,Cotton Kurta,3,899.00,2697.00,Delivered,0
+OD-1091,2026-03-11,Saanvi Verma,7343701087,saanvi.verma45@gmail.com,Chandigarh,Laptop Backpack,2,1799.00,3598.00,Processing,0
+OD-1092,2026-03-11,Diya Bansal,8246466863,diya.bansal12@yahoo.in,Chandigarh,Laptop Backpack,3,1799.00,"Rs. 5,397.00",Shipped,5%
+OD-1093,2026-03-11,Kavya Kapoor,9453581342,kavya.kapoor11@yahoo.in,Delhi,Bluetooth Speaker,3,2499.00,7497.00,Delivered,0
+OD-1094,2026-03-11,Rohan Agarwal,9770441047,rohan.agarwal44@outlook.com,Ludhiana,Smart Watch,2,3499.00,6998.00,Shipped,5%
+OD-1095,2026-03-11,Nisha Mehta,8611410823,nisha.mehta42@outlook.com,Pune,Yoga Mat,3,699.00,"Rs. 2,097.00",Delivered,5%
+OD-1096,2026-03-11,Saanvi Kapoor,8294747818,saanvi.kapoor17@yahoo.in,Bengaluru,Smart Watch,1,3499.00,3499.00,Shipped,10%
+OD-1097,2026-03-11,Aarav Gupta,8680801000,aarav.gupta81@yahoo.in,Delhi,Yoga Mat,1,699.00,699.00,Delivered,5%
+OD-1098,2026-03-11,Aarav Iyer,6703927330,aarav.iyer48@yahoo.in,Jalandhar,Wireless Earbuds,1,1299.00,"Rs. 1,299.00",Delivered,0
+OD-1099,2026-03-11,Vivaan Patel,9781661146,vivaan.patel31@yahoo.in,Ludhiana,Bluetooth Speaker,2,2499.00,4998.00,Delivered,5%
+OD-1100,2026-03-12,Aarav Gupta,7004030042,aarav.gupta50@gmail.com,Jaipur,Wireless Earbuds,1,1299.00,1299.00,Delivered,5%
+OD-1101,2026-03-12,Vihaan Iyer,8293012670,vihaan.iyer66@outlook.com,Ludhiana,Cotton Kurta,1,899.00,Rs. 899.00,Delivered,5%
+OD-1102,2026-03-12,Rahul Bansal,6579299239,rahul.bansal66@gmail.com,Mumbai,LED Desk Lamp,2,999.00,1998.00,Delivered,10%
+OD-1103,2026-03-12,Aryan Sharma,6861581299,aryan.sharma77@gmail.com,Bengaluru,Steel Water Bottle,2,449.00,898.00,Shipped,0
+OD-1104,2026-03-12,Aarav Chopra,8548506635,aarav.chopra13@yahoo.in,Jaipur,Yoga Mat,2,699.00,"Rs. 1,398.00",Shipped,5%
+OD-1105,2026-03-12,Nisha Gupta,9348124172,nisha.gupta49@yahoo.in,Mumbai,Gaming Laptop,2,124999.00,249998.00,Processing,10%
+OD-1106,2026-03-12,Vihaan Nair,7909208242,vihaan.nair81@gmail.com,Jalandhar,Steel Water Bottle,2,449.00,898.00,Processing,5%
+OD-1107,2026-03-12,Arjun Gupta,7709506018,arjun.gupta67@outlook.com,Lucknow,Yoga Mat,1,699.00,Rs. 699.00,Shipped,0
+OD-1108,2026-03-12,Aarav Patel,6780133252,aarav.patel50@outlook.com,Pune,Cotton Kurta,1,899.00,899.00,Processing,0
+OD-1109,2026-03-13,Vihaan Joshi,9827608219,vihaan.joshi52@outlook.com,Ludhiana,Laptop Backpack,3,1799.00,5397.00,Delivered,0
+OD-1110,2026-03-13,Ananya Singh,9070022386,ananya.singh98@outlook.com,Kochi,Bluetooth Speaker,1,2499.00,"Rs. 2,499.00",Shipped,0

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inlet — messy files in, clean data out</title>
+  <meta name="description" content="Teach it once. Every spreadsheet after that cleans and loads itself into MySQL.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/tokens.css?v={{ v() }}">
+  <link rel="stylesheet" href="/static/home.css?v={{ v() }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23eeeeee'/%3E%3Cpath d='M10 9v14M16 9v14M22 13v10' stroke='%23101010' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='22' cy='8.5' r='2.4' fill='%23ee6018'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="sr-only" href="#demo">Skip to the live demo</a>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="/" aria-label="Inlet home">
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#eeeeee"/><path d="M10 9v14M16 9v14M22 13v10" stroke="#101010" stroke-width="2.6" stroke-linecap="round"/><circle cx="22" cy="8.5" r="2.4" fill="#ee6018"/></svg>
+      Inlet
+    </a>
+    <nav class="links" id="links" aria-label="Sections">
+      <a href="#demo">Try it</a>
+      <a href="#how">Workflow</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="pill pill-white small" href="/app">Open app</a>
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="links">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 1 · HERO -->
+<section class="hero" aria-labelledby="hero-h">
+  <div class="beam" aria-hidden="true"></div>
+  <a class="announce reveal" href="#how"><span class="tag">New</span>Drop a file in a folder. It loads itself.<span class="arr" aria-hidden="true">→</span></a>
+  <h1 id="hero-h" class="reveal d1">
+    <span class="l1">Clean up every
+      <span class="slot" id="slot" aria-live="off">
+        <span class="slot-win"><span class="slot-reel" id="reel">
+          <span>sales export</span><span>stock report</span><span>marks sheet</span><span>payroll file</span><span>fee register</span>
+        </span></span>
+        <span class="caret" id="caret" aria-hidden="true"><i></i><b>Inlet</b></span>
+      </span>
+    </span>
+    <span class="l2">and load it into MySQL.</span>
+  </h1>
+  <p class="sub reveal d2">Teach it once. Every file after that fixes and loads itself.</p>
+  <div class="ctas reveal d3">
+    <a class="pill pill-white" href="/app">Open Inlet <span class="nudge" aria-hidden="true">→</span></a>
+    <a class="pill pill-dark" href="#demo"><span class="play" aria-hidden="true">▶</span> See it work</a>
+  </div>
+  <div class="stage reveal-soft" id="stage">
+    <canvas id="flow" role="img" aria-label="Messy spreadsheet cells pass through Inlet and stack up as clean rows in a MySQL database. Rejected rows drop into a set-aside tray."></canvas>
+    <span class="stage-label" data-anchor="in"><span class="dot o"></span>messy file</span>
+    <span class="stage-label" data-anchor="mid"><span class="dot w"></span>inlet</span>
+    <span class="stage-label" data-anchor="out"><span class="dot g"></span>mysql</span>
+    <span class="stage-label" data-anchor="q"><span class="dot o"></span>set aside</span>
+    <span class="stage-hint" aria-hidden="true">drag to look around · double-click to reset</span>
+  </div>
+</section>
+
+<!-- 2 · LIVE DEMO: one workbench -->
+<section class="sec" id="demo" aria-labelledby="demo-h">
+  <div class="head">
+    <h2 id="demo-h"><span>Make it messy.</span><span class="g">Watch it come out clean.</span></h2>
+  </div>
+
+  <div class="bench">
+    <div class="bench-bar">
+      <div class="bench-file"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">orders.csv</span><span class="badge" id="mess-badge">tidy</span></div>
+      <div class="presets" role="group" aria-label="Mess presets">
+        <button type="button" data-preset="0">0 · Tidy</button>
+        <button type="button" data-preset="5">5 · Real</button>
+        <button type="button" data-preset="10">10 · Chaos</button>
+      </div>
+      <div class="out-tabs" role="tablist" aria-label="Output view">
+        <button role="tab" aria-selected="true" data-view="table">MySQL</button>
+        <button role="tab" aria-selected="false" data-view="sql">SQL</button>
+        <button role="tab" aria-selected="false" data-view="json">JSON</button>
+        <button role="tab" aria-selected="false" data-view="aside">Set aside <span class="tnum" id="aside-n">0</span></button>
+        <button type="button" class="copy-out" id="copy-out" aria-label="Copy output">Copy</button>
+      </div>
+    </div>
+
+    <div class="bench-body">
+      <div class="pane raw-pane" tabindex="0" aria-label="Raw CSV file">
+        <div class="pane-h">raw file</div>
+        <pre class="raw" id="raw"></pre>
+      </div>
+
+      <div class="dial-col">
+        <div class="dial" id="dial" tabindex="0" role="slider" aria-label="How messy the file is" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0 of 10, tidy">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="arcg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a0ca92"/><stop offset="1" stop-color="#ee6018"/></linearGradient>
+            </defs>
+            <circle class="ring-track" cx="100" cy="100" r="84" pathLength="1"/>
+            <circle class="ring-arc" id="arc" cx="100" cy="100" r="84" pathLength="1"/>
+            <g id="ticks"></g>
+            <circle class="ring-knob" id="knobdot" cx="100" cy="16" r="7"/>
+          </svg>
+          <div class="dial-core"><b class="tnum" id="dial-val">0</b><span>/ 10 mess</span></div>
+        </div>
+        <div class="dial-hint" id="dial-hint">drag the ring · or use ← →</div>
+      </div>
+
+      <div class="pane out-pane" tabindex="0" aria-label="What lands in MySQL">
+        <div class="pane-h" id="out-h">mysql · orders</div>
+        <div class="out" id="out"></div>
+      </div>
+    </div>
+
+    <div class="bench-foot">
+      <div class="fixes" id="fixes"><span class="fix-empty">No problems yet. Turn the dial.</span></div>
+      <span class="bench-note">Real engine, live · tap or hover a row to see its source line</span>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · WORKFLOW: steps + live stage -->
+<section class="sec" id="how" aria-labelledby="how-h">
+  <div class="head">
+    <h2 id="how-h"><span>Three steps. Then it runs itself.</span><span class="g">No code, no formulas.</span></h2>
+  </div>
+  <div class="how">
+    <div class="steps" role="tablist" aria-label="Workflow steps" aria-orientation="vertical">
+      {% for title, text in [('Teach it once', 'Show Inlet one sample. It works out every column.'), ('Drop new files', 'Copy next week’s file into a folder. It loads itself.'), ('Check or undo', 'See what changed. One click takes it all back.')] %}
+      <button class="step" role="tab" id="step-{{ loop.index0 }}" aria-controls="scene-{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-step="{{ loop.index0 }}">
+        <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" pathLength="1" class="rt"/><circle cx="18" cy="18" r="15" pathLength="1" class="rp"/></svg>
+        <span class="sn">{{ loop.index }}</span>
+        <span class="st"><b>{{ title }}</b><span>{{ text }}</span></span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="scene-win">
+      <div class="crosshair" aria-hidden="true"></div>
+
+      <div class="scene on" id="scene-0" role="tabpanel" aria-labelledby="step-0">
+        <div class="s1-file"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M2 1h12l6 6v18H2z" fill="none" stroke="currentColor"/><path d="M14 1v6h6" fill="none" stroke="currentColor"/></svg>orders_week1.csv</div>
+        <div class="s1-arrow" aria-hidden="true"></div>
+        <div class="s1-cols">
+          {% for name, kind, cls in [('Order ID','key','k'),('Order Date','date',''),('Customer','text',''),('Mobile No','phone',''),('Amount','₹ number','')] %}
+          <div class="chip-col" style="--i:{{ loop.index0 }}"><b>{{ name }}</b><em class="{{ cls }}">{{ kind }}</em></div>
+          {% endfor %}
+          <div class="s1-done"><span class="dot g"></span>Table ready · inlet_data.orders</div>
+        </div>
+      </div>
+
+      <div class="scene" id="scene-1" role="tabpanel" aria-labelledby="step-1">
+        <div class="s2-folder">
+          <div class="s2-drop f1">week2.csv</div>
+          <div class="s2-drop f2">week3.csv</div>
+          <div class="s2-drop f3">week4.csv</div>
+          <svg class="s2-icon" width="168" height="124" viewBox="0 0 168 124" aria-hidden="true"><path d="M4 22a8 8 0 0 1 8-8h44l12 12h88a8 8 0 0 1 8 8v78a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#1d1a18" stroke="#3d3a39"/><path d="M4 44h160" stroke="rgba(238,234,229,.09)"/></svg>
+          <div class="s2-ring" aria-hidden="true"></div>
+          <span class="s2-label">inbox / weekly_orders</span>
+        </div>
+        <div class="s2-log">
+          <div class="log-row l1"><span class="dot g"></span>week2.csv<b>+56 rows</b></div>
+          <div class="log-row l2"><span class="dot g"></span>week3.csv<b>+25 rows</b></div>
+          <div class="log-row l3"><span class="dot g"></span>week4.csv<b>+61 rows</b></div>
+        </div>
+      </div>
+
+      <div class="scene" id="scene-2" role="tabpanel" aria-labelledby="step-2">
+        <div class="s3-grid">
+          <div class="s3-stat"><span>New</span><b class="tnum" data-to="50">0</b><i class="g"></i></div>
+          <div class="s3-stat"><span>Updated</span><b class="tnum" data-to="6">0</b><i class="w"></i></div>
+          <div class="s3-stat"><span>Unchanged</span><b class="tnum" data-to="9">0</b><i class="n"></i></div>
+          <div class="s3-stat"><span>Set aside</span><b class="tnum" data-to="5">0</b><i class="o"></i></div>
+        </div>
+        <div class="s3-foot">
+          <button type="button" class="undo-btn" id="undo-demo">↺ Undo run</button>
+          <span class="s3-msg" id="undo-msg" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · FEATURES -->
+<section class="sec" id="features" aria-labelledby="feat-h">
+  <div class="head">
+    <h2 id="feat-h"><span>Handles the boring parts.</span><span class="g">Every single time.</span></h2>
+  </div>
+  <div class="bento">
+    <div class="cell" data-demo>
+      <div class="viz v-merge" aria-hidden="true"><div class="row r-a">OD-1046 · Shipped</div><div class="row r-b">OD-1046 · Shipped</div><div class="fp">1 row · fingerprint a3f9…</div></div>
+      <h3>Never twice</h3><p>Same row again? Skipped.</p>
+    </div>
+    <div class="cell" data-demo>
+      <div class="viz v-learn" aria-hidden="true"><span class="hdr h-new">Phone</span><svg class="link" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 10H100" pathLength="1"/></svg><span class="hdr h-col">mobile_no</span><span class="was">was “Mobile No”</span></div>
+      <h3>Learns new names</h3><p>Renamed columns still match.</p>
+    </div>
+    <div class="cell" data-demo>
+      <div class="viz v-aside" aria-hidden="true"><div class="rw"></div><div class="rw"></div><div class="rw bad">qty: “two”</div><div class="rw"></div><div class="tray">set aside · 1</div></div>
+      <h3>Bad rows wait</h3><p>Good rows load. Bad ones don't.</p>
+    </div>
+    <div class="cell" data-demo>
+      <div class="viz v-undo" aria-hidden="true"><div class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" pathLength="1"/></svg><b>↺</b></div><div class="cnt"><span class="tnum">108</span><span class="tnum">58</span></div><span class="cap">58 rows reverted</span></div>
+      <h3>One-click undo</h3><p>Wrong file? Take it back.</p>
+    </div>
+    <div class="cell" data-demo>
+      <div class="viz v-auto" aria-hidden="true"><div class="fold"><span>inbox</span></div><div class="fdrop">csv</div><div class="fdone">loaded</div></div>
+      <h3>Hands-free</h3><p>Drop it in a folder. Done.</p>
+    </div>
+    <div class="cell" data-demo>
+      <div class="viz v-trace" aria-hidden="true"><div class="trow">Kavya Iyer · 449.00</div><svg class="tline" viewBox="0 0 100 32" preserveAspectRatio="none"><path d="M20 0 V16 H80 V32" pathLength="1"/></svg><div class="tsrc">orders.csv · line 88</div></div>
+      <h3>Always traceable</h3><p>Every row knows its file and line.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · STATEMENT + FILES (one editorial band) -->
+<section class="sec band" aria-label="Why Inlet">
+  <p class="reveal-words" id="words">The first import is easy. The tenth one is the problem. Inlet remembers your rules, so every file after the first one just works.</p>
+  <div class="marquee" aria-label="Examples of recurring files">
+    <div class="mq-track">
+      {% for f in ['sales_export.csv','attendance.csv','marks_sem1.csv','inventory.csv','payroll.csv','bank_statement.csv','fees.csv','leads.csv','orders.csv','stock_count.csv'] * 2 %}
+      <span class="file" {% if loop.index > 10 %}aria-hidden="true"{% endif %}><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 .5h6.5l3.5 3.5v9.5H1z" fill="none" stroke="currentColor"/></svg>{{ f }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 6 · FAQ -->
+<section class="sec" id="faq" aria-labelledby="faq-h">
+  <div class="faq-wrap">
+    <div class="faq-side">
+      <h2 id="faq-h"><span>Questions</span><span class="g">Answered simply.</span></h2>
+      <div class="faq-links">
+        <a href="/samples"><span>Try a messy sample file</span><span aria-hidden="true">→</span></a>
+        <a href="/guide"><span>See the architecture</span><span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="faq">
+      {% for q, a in [
+        ('What does Inlet actually do?', 'You get the same spreadsheet every week. Inlet cleans it and saves it into a proper database for you, without duplicates, every time.'),
+        ('What is a CSV?', 'A simple spreadsheet file. Excel, Google Sheets, billing software and attendance machines can all export one.'),
+        ('What is MySQL?', 'A database: an organised store for data that reports, apps and AI tools can read reliably.'),
+        ('Do I need to know coding?', 'No. Upload a sample, check the columns it found, and press load.'),
+        ('What happens to bad rows?', 'They are set aside with the reason. You fix them and upload again; nothing is duplicated.'),
+        ('Can I undo a mistake?', 'Yes. The most recent load can be undone in one click, and the old values come back.'),
+      ] %}
+      <details class="q"><summary>{{ q }}<span class="plus" aria-hidden="true"></span></summary><div class="qa"><p>{{ a }}</p></div></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 7 · CTA: bone dispatch card -->
+<section class="sec cta-sec" aria-labelledby="cta-h">
+  <div class="bone-card">
+    <div class="bc-left">
+      <span class="bc-eyebrow"><span class="dot o"></span>Ready when you are</span>
+      <h2 id="cta-h">Bring your messiest file.</h2>
+      <div class="bc-ctas">
+        <a class="bc-btn" href="/app">Open Inlet <span class="nudge" aria-hidden="true">→</span></a>
+        <a class="bc-link" href="/samples">Get sample files</a>
+      </div>
+    </div>
+    <dl class="bc-tel" aria-label="What happens to a file">
+      <div><dt>extract</dt><dd>titles, totals, encodings</dd></div>
+      <div><dt>match</dt><dd>renamed columns</dd></div>
+      <div><dt>clean</dt><dd>₹, dates, phones</dd></div>
+      <div><dt>load</dt><dd>one transaction</dd></div>
+      <div><dt>undo</dt><dd>one click</dd></div>
+    </dl>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span class="logo"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#eeeeee"/><path d="M10 9v14M16 9v14M22 13v10" stroke="#101010" stroke-width="2.6" stroke-linecap="round"/><circle cx="22" cy="8.5" r="2.4" fill="#ee6018"/></svg>Inlet</span>
+    <span class="credit">Built by Arpit Singh &amp; Shubh Srivastava · BCA (AI &amp; ML), LPU · 2026</span>
+    <nav class="foot-links" aria-label="Footer"><a href="/app">App</a><a href="/guide">Architecture</a><a href="/samples">Samples</a></nav>
+  </div>
+</footer>
+
+<script src="/static/home.js?v={{ v() }}"></script>
+</body>
+</html>

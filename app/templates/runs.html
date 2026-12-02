@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Run history{% endblock %}
+{% block page %}runs{% endblock %}
+{% block body_attrs %}data-live{% endblock %}
+{% block topbar %}<span class="tb-title">Run history</span>{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <h1 class="display"><span>Every file, every time.</span><span class="g">Click one to look inside.</span></h1>
+</div></div>
+
+<div class="chips">
+  <a class="chip {{ 'on' if not status }}" href="/runs">All <span class="c">{{ counts.values()|sum }}</span></a>
+  {% for key, label in [('success','Loaded'),('partial','Partly loaded'),('blocked','Needs review'),('failed','Failed'),('skipped','Skipped'),('undone','Undone')] %}
+  {% if counts.get(key) %}<a class="chip {{ 'on' if status == key }}" href="/runs?status={{ key }}">{{ label }} <span class="c">{{ counts.get(key) }}</span></a>{% endif %}
+  {% endfor %}
+</div>
+
+{% if runs %}
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Pipeline</th><th>File</th><th>Status</th><th class="num">New</th><th class="num">Updated</th><th class="num">Unchanged</th><th class="num">Set aside</th><th>When</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+  <tr data-href="/runs/{{ r.id }}" data-inspect="run:{{ r.id }}">
+    <td class="mono"><a class="row-link" href="/runs/{{ r.id }}">#{{ r.id }}</a></td>
+    <td>{{ r.pipeline_name }}</td>
+    <td>{{ r.file_name }}{% if r.trigger_type == 'inbox' %} <span class="badge auto">auto</span>{% endif %}</td>
+    <td>{{ m.status(r.status) }}</td>
+    <td class="num">{{ r.inserted|num }}</td><td class="num">{{ r.updated|num }}</td>
+    <td class="num">{{ r.unchanged|num }}</td><td class="num">{{ r.quarantined|num }}</td>
+    <td class="muted nowrap">{{ r.started_at|ago }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="empty">No runs yet.</div>
+{% endif %}
+{% endblock %}

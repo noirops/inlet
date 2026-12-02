@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block page %}notfound{% endblock %}
+{% block topbar %}<span class="tb-title">Not found</span>{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>404</div>
+  <h1 class="display"><span>Nothing here.</span><span class="g">{{ detail or "That page doesn't exist." }}</span></h1>
+</div></div>
+<div class="btn-row"><a class="btn btn-light" href="/app">Go to dashboard <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn-ghost" href="/pipelines">Pipelines</a></div>
+{% endblock %}

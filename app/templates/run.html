@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Run #{{ run.id }}{% endblock %}
+{% block page %}run{% endblock %}
+{% block topbar %}
+<div class="crumbs"><a href="/runs">Runs</a><span class="sep">/</span><a href="/pipelines/{{ run.pipeline_id }}">{{ run.pipeline_name }}</a><span class="sep">/</span><span>#{{ run.id }}</span></div>
+<span class="spacer"></span>
+{% if run.status in ('success','partial') %}<a class="btn btn-ghost" href="/pipelines/{{ run.pipeline_id }}/data?run={{ run.id }}">See rows</a>{% endif %}
+<a class="btn btn-light" href="/pipelines/{{ run.pipeline_id }}/load">Load another <span class="arrow">→</span></a>
+{% endblock %}
+{% block content %}
+{% set total = run.inserted + run.updated + run.unchanged + run.quarantined %}
+<div class="page-head"><div class="grow">
+  <div class="eyebrow">{{ m.status(run.status) }}<span>{{ run.file_name }} · {{ 'auto from folder' if run.trigger_type == 'inbox' else 'uploaded' }} · {{ run.started_at.strftime('%d %b, %H:%M') }}</span></div>
+  <h1 class="display">
+    {% if run.status in ('success','partial') %}<span>{{ (run.inserted + run.updated)|num }} rows loaded.</span><span class="g">{{ run.quarantined }} set aside{% if run.unchanged %}, {{ run.unchanged }} already there{% endif %}.</span>
+    {% elif run.status == 'undone' %}<span>Run undone.</span><span class="g">Back to how it was.</span>
+    {% elif run.status == 'blocked' %}<span>Needs a quick look.</span><span class="g">{{ run.message }}</span>
+    {% elif run.status == 'skipped' %}<span>Skipped.</span><span class="g">This exact file was already loaded.</span>
+    {% else %}<span>Nothing loaded.</span><span class="g">{{ run.message }}</span>{% endif %}
+  </h1>
+</div>
+{% if run.status == 'blocked' and run.upload_token %}<a class="btn btn-light" href="/pipelines/{{ run.pipeline_id }}/check?token={{ run.upload_token }}">Review &amp; load <span class="arrow">→</span></a>{% endif %}
+</div>
+
+{% if run.status in ('success','partial','undone') and total %}
+<div id="tour-flow">
+  <div class="flowbar" data-flow role="img" aria-label="{{ run.inserted }} new, {{ run.updated }} updated, {{ run.unchanged }} unchanged, {{ run.quarantined }} set aside">
+    <div class="flowbar-in">
+      {% if run.inserted %}<span class="fi" style="flex:{{ run.inserted }}" title="New: {{ run.inserted }}"></span>{% endif %}
+      {% if run.updated %}<span class="fu" style="flex:{{ run.updated }}" title="Updated: {{ run.updated }}"></span>{% endif %}
+      {% if run.unchanged %}<span class="fn" style="flex:{{ run.unchanged }}" title="Unchanged: {{ run.unchanged }}"></span>{% endif %}
+      {% if run.quarantined %}<span class="fq" style="flex:{{ run.quarantined }}" title="Set aside: {{ run.quarantined }}"></span>{% endif %}
+    </div>
+  </div>
+  <div class="legend">
+    <div><b data-count>{{ run.inserted }}</b><span><i style="background:#a0ca92"></i>New</span></div>
+    <div><b data-count>{{ run.updated }}</b><span><i style="background:#b8b3b0"></i>Updated</span></div>
+    <div><b data-count>{{ run.unchanged }}</b><span><i style="background:#5e5956"></i>Unchanged</span></div>
+    <div><b data-count>{{ run.quarantined }}</b><span><i style="background:#ee6018"></i>Set aside</span></div>
+  </div>
+</div>
+{% endif %}
+
+{% if notes %}
+<div class="section-block">
+  <h2 class="section">Fixed automatically</h2>
+  <ul class="notes">{% for n in notes %}<li><span class="pulse green"></span>{{ n }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if quarantine %}
+<div class="section-block">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap">
+    <h2 class="section" style="margin:0;flex:1"><span class="pulse"></span>Set aside <span class="count">{{ run.quarantined }}</span></h2>
+    <a class="btn btn-ghost" href="/runs/{{ run.id }}/quarantine.csv">Download to fix</a>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Line</th><th>Why</th><th>Original</th></tr></thead>
+    <tbody>
+    {% for qrow in quarantine %}
+    <tr>
+      <td class="mono muted">{{ qrow.source_line }}</td>
+      <td style="color:var(--signal-orange-ink);min-width:240px">{{ qrow.errors|join(' · ') }}</td>
+      <td><div class="samples-row">{% for k, v in qrow.raw_row %}{% if v %}<span class="sample-val" title="{{ k }}: {{ v }}">{{ v }}</span>{% endif %}{% endfor %}</div></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endif %}
+
+<div class="section-block split">
+  {% if steps %}
+  <details class="sql">
+    <summary class="btn btn-ghost">Show the SQL</summary>
+    <div class="frame" style="margin-top:12px">
+      <div class="frame-bar"><i></i><i></i><i></i><span class="title">one transaction · run {{ run.id }}</span></div>
+<pre><span class="cm">START TRANSACTION;</span>
+{% for title, sql in steps %}
+<span class="cm">-- {{ loop.index }}. {{ title }}</span>
+{{ sql }};
+{% endfor %}
+<span class="cm">COMMIT;</span></pre>
+    </div>
+  </details>
+  {% else %}<div></div>{% endif %}
+  {% if undoable %}
+  <form method="post" action="/runs/{{ run.id }}/undo" onsubmit="return confirm('Undo run #{{ run.id }}?')" style="justify-self:end" id="tour-undo">
+    <button class="btn btn-danger" type="submit">↺ Undo this run</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

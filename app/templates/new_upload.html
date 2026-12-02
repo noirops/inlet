@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}New pipeline{% endblock %}
+{% block page %}new{% endblock %}
+{% block topbar %}
+{{ m.stepper(["Sample file", "Check columns", "Load"], 0) }}
+{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <h1 class="display"><span>Show Inlet one file.</span><span class="g">It works out the rest.</span></h1>
+</div></div>
+
+{% if error %}<div class="alert warn"><span class="pulse"></span><span>{{ error }}</span></div>{% endif %}
+
+<div class="split">
+  <form method="post" action="/new" enctype="multipart/form-data">
+    <label class="drop" data-drop id="tour-drop">
+      <input type="file" name="file" accept=".csv,.tsv,.txt,text/csv">
+      {{ m.file_icon() }}
+      <div class="big">Drop a CSV here</div>
+      <div class="muted" style="margin-top:4px">or click to choose</div>
+      <div class="chosen" data-chosen></div>
+    </label>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-light" type="submit" data-submit disabled>Continue <span class="arrow">→</span></button>
+    </div>
+  </form>
+
+  <div class="rail" id="tour-samples">
+    <div class="rail-head"><span class="eyebrow">No file? Try one</span></div>
+    {% for s in samples %}
+    <form method="post" action="/new" style="margin:0">
+      <input type="hidden" name="sample" value="{{ s.file }}">
+      <button class="rail-item" type="submit">
+        <span class="rail-icon">{{ s.code }}</span>
+        <span class="rail-text" style="flex:1"><small>{{ s.story }}</small><div>{{ s.title }}</div></span>
+        {% if loop.first %}<span class="badge auto">start here</span>{% endif %}
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

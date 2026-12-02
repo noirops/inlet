@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block page %}pipeline{% endblock %}
+{% block body_attrs %}data-live{% endblock %}
+{% block topbar %}
+<div class="crumbs"><a href="/pipelines">Pipelines</a><span class="sep">/</span><span>{{ p.name }}</span></div>
+<span class="spacer"></span>
+<a class="btn btn-ghost" href="/pipelines/{{ p.id }}/data">Browse table</a>
+<a class="btn btn-light" href="/pipelines/{{ p.id }}/load">Load a file <span class="arrow">→</span></a>
+{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <div class="eyebrow">inlet_data.{{ p.target_table }} · rules v{{ p.current_version }}</div>
+  <h1 class="display"><span>{{ p.name }}</span>{% if p.description %}<span class="g">{{ p.description }}</span>{% endif %}</h1>
+</div></div>
+
+<div class="metrics">
+  <div class="metric"><div class="label"><span class="pulse green"></span>Rows in MySQL</div><div class="value" data-count>{{ rows }}</div></div>
+  <div class="metric"><div class="label">Files</div><div class="value" data-count>{{ p.total_runs }}</div></div>
+  <div class="metric"><div class="label"><span class="pulse white"></span>Updated</div><div class="value" data-count>{{ p.rows_updated }}</div></div>
+  <div class="metric"><div class="label"><span class="pulse"></span>Set aside</div><div class="value" data-count>{{ p.rows_quarantined }}</div></div>
+</div>
+
+<div class="section-block layout-rail">
+  <div>
+    <h2 class="section">Runs</h2>
+    {% if runs %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>File</th><th>Status</th><th class="num">New</th><th class="num">Updated</th><th class="num">Set aside</th><th>When</th></tr></thead>
+      <tbody>
+      {% for r in runs %}
+      <tr data-href="/runs/{{ r.id }}">
+        <td class="mono"><a class="row-link" href="/runs/{{ r.id }}">#{{ r.id }}</a></td>
+        <td>{{ r.file_name }}{% if r.trigger_type == 'inbox' %} <span class="badge auto">auto</span>{% endif %}</td>
+        <td>{{ m.status(r.status) }}</td>
+        <td class="num">{{ r.inserted|num }}</td><td class="num">{{ r.updated|num }}</td><td class="num">{{ r.quarantined|num }}</td>
+        <td class="muted nowrap">{{ r.started_at|ago }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">No files yet. <a href="/pipelines/{{ p.id }}/load" style="color:#fff;text-decoration:underline">Load the first one</a></div>
+    {% endif %}
+
+    <div class="section-block">
+      <h2 class="section">Rules <span class="count">v{{ p.current_version }}</span><button type="button" class="hint" data-tip="What Inlet expects in every file. Green names were learned from later files." aria-label="What Inlet expects in every file. Green names were learned from later files."></button></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Column</th><th>Type</th><th></th><th>Also known as</th></tr></thead>
+        <tbody>
+        {% for c in p.contract.columns %}
+        <tr>
+          <td class="mono">{{ c.name }}</td>
+          <td>{{ type_labels[c.type] }}</td>
+          <td class="nowrap">{% if c.key %}<span class="badge good">key</span>{% elif c.required %}<span class="badge">required</span>{% endif %}</td>
+          <td><div class="samples-row"><span class="sample-val">{{ c.source_header }}</span>{% for a in c.aliases %}<span class="sample-val" style="color:#6fdc9a">{{ a }}</span>{% endfor %}</div></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <details class="sql" style="margin-top:14px">
+        <summary class="btn btn-ghost">CREATE TABLE</summary>
+        <div style="margin-top:12px">{{ m.sql_block('inlet_data.' ~ p.target_table, ddl) }}</div>
+      </details>
+    </div>
+  </div>
+
+  <aside style="display:grid;gap:14px">
+    <div class="bone" id="tour-inbox">
+      <div class="eyebrow"><span class="pulse green live"></span>Watching folder</div>
+      <div style="font-weight:500;font-size:18px;letter-spacing:-.02em;margin:10px 0 12px">Drop files here. They load by themselves.</div>
+      {{ m.copy_path(p.inbox) }}
+    </div>
+    <div class="rail">
+      <div class="rail-head"><span class="eyebrow">Rule history</span></div>
+      {% for v in versions %}
+      <div class="rail-item"><span class="rail-icon">v{{ v.version }}</span><span class="rail-text"><small>{{ v.created_at|ago }}</small><div style="white-space:normal">{{ v.change_note }}</div></span></div>
+      {% endfor %}
+    </div>
+    <form method="post" action="/pipelines/{{ p.id }}/delete" onsubmit="return confirm('Delete {{ p.name }} and its MySQL table? This cannot be undone.')">
+      <button class="btn btn-danger" type="submit" style="width:100%;justify-content:center">Delete pipeline</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

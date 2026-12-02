@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Pipelines{% endblock %}
+{% block page %}pipelines{% endblock %}
+{% block body_attrs %}data-live{% endblock %}
+{% block topbar %}
+<span class="tb-title">Pipelines</span><span class="spacer"></span>
+<a class="btn btn-light" href="/new">New pipeline <span class="arrow">→</span></a>
+{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <h1 class="display"><span>Your data feeds.</span><span class="g">One file type each.</span></h1>
+</div></div>
+<div class="grid-2">
+  {% for p in pipelines %}
+  <a class="card pcard" href="/pipelines/{{ p.id }}">
+    <div class="eyebrow">{{ p.target_table }} · v{{ p.current_version }}</div>
+    <h3>{{ p.name }}</h3>
+    <div class="stats">
+      <div>Rows<b data-count>{{ p.rows }}</b></div>
+      <div>Runs<b>{{ p.total_runs }}</b></div>
+      <div>Set aside<b>{{ p.rows_quarantined }}</b></div>
+    </div>
+    <div class="foot">
+      {% if p.last_status %}{{ m.status(p.last_status) }}<span class="muted" style="font-size:12.5px;flex:1">{{ p.last_run_at|ago }}</span>{% else %}<span class="status"><span class="pulse grey"></span>No files yet</span><span style="flex:1"></span>{% endif %}
+      {{ m.arrow() }}
+    </div>
+  </a>
+  {% endfor %}
+  <a class="card pcard card-new hover" href="/new"><h3>+ New pipeline</h3><p>From one sample file.</p><div class="foot"><span></span>{{ m.arrow() }}</div></a>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Architecture{% endblock %}
+{% block page %}guide{% endblock %}
+{% block topbar %}<span class="tb-title">Architecture</span>{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <h1 class="display"><span>Seven stages.</span><span class="g">Every file, every time.</span></h1>
+</div></div>
+
+<div class="stages" id="stages">
+  <div class="stage-line" aria-hidden="true"><i class="traveller"></i></div>
+  {% for n, title, what, code, snippet in [
+    ('E', 'Extract', 'Finds the real header. Drops titles and totals.', 'extract.py', 'encoding  → UTF-8 / UTF-8 BOM / Windows-1252\ndelimiter → csv.Sniffer (, ; tab |)\nheader    → first wide row that is mostly words\nfooter    → rows starting "Grand Total", "Average" …'),
+    ('M', 'Match', 'Pairs renamed columns. Remembers them.', 'contract.py', 'exact name / remembered alias   → 100%\nsynonym (mobile = phone)        →  95%\nsimilar spelling (difflib)      →  ratio\nconfirmed pairs are saved as aliases → rules v2'),
+    ('T', 'Transform', '₹1,23,456.50 → 123456.50 · 03/04/2026 → 2026-04-03', 'clean.py', '"₹1,23,456.50"     → Decimal(123456.50)\n"+91 98765-43210"  → "9876543210"\n"03/04/2026"        → date(2026, 4, 3)   # day first\n"NA", "-", ""       → NULL'),
+    ('V', 'Validate', 'Bad rows wait aside, with the reason.', 'runner.py', 'required present?  type parses?  text fits?\nfail → INSERT INTO quarantine (run_id, source_line, raw_row, errors)'),
+    ('S', 'Stage', 'Bulk insert into a temporary table.', 'CREATE TEMPORARY TABLE', 'CREATE TEMPORARY TABLE _stg_run_12 LIKE inlet_data.orders;\nINSERT INTO _stg_run_12 (...) VALUES (%s, %s, ...);   -- 1,000 rows per batch'),
+    ('M', 'Merge', 'Update changed, insert new — one transaction.', 'UPDATE … JOIN · INSERT … SELECT', 'INSERT INTO orders__history SELECT t.*, 12 FROM orders t JOIN stg s USING (_row_key) WHERE t._row_hash <> s._row_hash;\nUPDATE orders t JOIN stg s ON t._row_key = s._row_key SET ... WHERE t._row_hash <> s._row_hash;\nINSERT INTO orders SELECT ... FROM stg s LEFT JOIN orders t ON ... WHERE t._id IS NULL;\nCOMMIT;'),
+    ('R', 'Record', 'Counts, file fingerprint, the SQL that ran.', 'inlet_meta.runs', 'UPDATE runs SET status = "partial", inserted = 58, updated = 0,\n  quarantined = 2, file_sha256 = "a3f9…", sql_log = [...] WHERE id = 12;'),
+  ] %}
+  <details class="stage-row" style="--i:{{ loop.index0 }}">
+    <summary>
+      <span class="stage-n" aria-hidden="true">{{ n }}</span>
+      <span class="stage-t"><b>{{ title }}</b><span>{{ what }}</span></span>
+      <code class="stage-c">{{ code }}</code>
+    </summary>
+    <div class="stage-body"><pre>{{ snippet }}</pre></div>
+  </details>
+  {% endfor %}
+</div>
+
+<div class="section-block split">
+  <section class="card" aria-labelledby="ideas-h">
+    <h2 class="section" id="ideas-h">The ideas behind it</h2>
+    <dl class="kv">
+      <dt>Idempotent</dt><dd>Same data twice = no change. Each row has a SHA-256 fingerprint with a UNIQUE index.</dd>
+      <dt>Data contract</dt><dd>The rules, saved as versioned JSON in MySQL.</dd>
+      <dt>Lineage</dt><dd>Every row stores its run, file and line.</dd>
+      <dt>Undo</dt><dd>Old versions go to a history table first.</dd>
+      <dt>Safe SQL</dt><dd>Values as parameters; names checked by pattern.</dd>
+    </dl>
+  </section>
+  <section class="card" aria-labelledby="built-h">
+    <h2 class="section" id="built-h">Built with</h2>
+    <dl class="kv">
+      <dt>Language</dt><dd>Python 3.12</dd>
+      <dt>Database</dt><dd>MySQL 8.4 · <code>inlet_meta</code> + <code>inlet_data</code></dd>
+      <dt>Web</dt><dd>FastAPI, Jinja2, plain CSS &amp; JS</dd>
+      <dt>Driver</dt><dd>PyMySQL, hand-written SQL</dd>
+      <dt>AI</dt><dd>None in the load path, on purpose.</dd>
+      <dt>Project</dt><dd>BCA (AI &amp; ML), Lovely Professional University</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

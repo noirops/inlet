@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Load a file{% endblock %}
+{% block page %}load{% endblock %}
+{% block topbar %}
+<div class="crumbs"><a href="/pipelines/{{ p.id }}">{{ p.name }}</a><span class="sep">/</span></div>
+{{ m.stepper(["New file", "Check", "Report"], 0) }}
+{% endblock %}
+{% block content %}
+<div class="page-head"><div class="grow">
+  <h1 class="display"><span>Drop this week's file.</span><span class="g">As messy as it came.</span></h1>
+</div></div>
+
+{% if error %}<div class="alert warn"><span class="pulse"></span><span>{{ error }}</span></div>{% endif %}
+
+<div class="split">
+  <form method="post" action="/pipelines/{{ p.id }}/load" enctype="multipart/form-data">
+    <label class="drop" data-drop>
+      <input type="file" name="file" accept=".csv,.tsv,.txt,text/csv">
+      {{ m.file_icon() }}
+      <div class="big">Drop the new CSV here</div>
+      <div class="muted" style="margin-top:4px">Nothing loads until you say so</div>
+      <div class="chosen" data-chosen></div>
+    </label>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-light" type="submit" data-submit disabled>Check it <span class="arrow">→</span></button>
+    </div>
+  </form>
+
+  <div style="display:grid;gap:14px;align-content:start">
+    <div class="bone">
+      <div class="eyebrow"><span class="pulse green live"></span>Or skip this page</div>
+      <div style="font-weight:500;font-size:18px;letter-spacing:-.02em;margin:10px 0 12px">Copy files into this folder. They load on their own.</div>
+      {{ m.copy_path(p.inbox) }}
+    </div>
+    <div class="rail">
+      <div class="rail-head"><span class="eyebrow">Demo files</span></div>
+      {% for s in samples %}
+      <form method="post" action="/pipelines/{{ p.id }}/load" style="margin:0">
+        <input type="hidden" name="sample" value="{{ s.file }}">
+        <button class="rail-item" type="submit">
+          <span class="rail-icon">{{ s.code }}</span>
+          <span class="rail-text" style="flex:1"><small>{{ s.tags|join(' · ') }}</small><div>{{ s.title }}</div></span>
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

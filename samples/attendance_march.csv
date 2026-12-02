@@ -1,0 +1,92 @@
+eSSL Biometric — Monthly Attendance Report, March 2026
+Branch: Phagwara
+
+Emp Code,Employee Name,Department,Date,In Time,Out Time,Status,Late
+00074,Simran Verma,Support,02-03-2026,9:13 AM,18:08,P,N
+00175,Diya Kapoor,Sales,02-03-2026,09:17,17:46,P,Y
+00210,Meera Iyer,Warehouse,02-03-2026,09:07,6:31 PM,P,N
+00033,Meera Mehta,Sales,02-03-2026,09:25,18:30,P,Y
+00487,Aryan Iyer,Warehouse,02-03-2026,09:12,5:10 PM,P,N
+00711,Arjun Reddy,Support,02-03-2026,9:08 AM,19:30,P,N
+00601,Aditya Sharma,Sales,02-03-2026,09:28,17:18,P,Y
+00963,Riya Kapoor,Accounts,02-03-2026,--,--,A,N
+00074,Simran Verma,Support,03-03-2026,09:17,6:19 PM,P,Y
+00175,Diya Kapoor,Sales,03-03-2026,9:13 AM,18:53,P,N
+00210,Meera Iyer,Warehouse,03-03-2026,9:05 AM,18:58,P,N
+00033,Meera Mehta,Sales,03-03-2026,9:21 AM,6:55 PM,P,Y
+00487,Aryan Iyer,Warehouse,03-03-2026,9:20 AM,19:25,P,Y
+00711,Arjun Reddy,Support,03-03-2026,9:04 AM,6:44 PM,P,N
+00601,Aditya Sharma,Sales,03-03-2026,--,--,A,N
+00963,Riya Kapoor,Accounts,03-03-2026,9:19 AM,7:23 PM,P,Y
+00074,Simran Verma,Support,04-03-2026,--,--,A,N
+00175,Diya Kapoor,Sales,04-03-2026,09:24,18:34,P,Y
+00210,Meera Iyer,Warehouse,04-03-2026,09:03,5:03 PM,P,N
+00033,Meera Mehta,Sales,04-03-2026,9:34 AM,7:22 PM,P,Y
+00487,Aryan Iyer,Warehouse,04-03-2026,09:01,5:52 PM,P,N
+00711,Arjun Reddy,Support,04-03-2026,9:01 AM,17:28,P,N
+00601,Aditya Sharma,Sales,04-03-2026,9:20 AM,6:28 PM,P,Y
+00963,Riya Kapoor,Accounts,04-03-2026,9:13 AM,6:03 PM,P,N
+00074,Simran Verma,Support,05-03-2026,9:25 AM,6:39 PM,P,Y
+00175,Diya Kapoor,Sales,05-03-2026,09:33,6:32 PM,P,Y
+00210,Meera Iyer,Warehouse,05-03-2026,9:21 AM,17:44,P,Y
+00033,Meera Mehta,Sales,05-03-2026,09:08,19:23,P,N
+00487,Aryan Iyer,Warehouse,05-03-2026,09:19,18:50,P,Y
+00711,Arjun Reddy,Support,05-03-2026,9:19 AM,5:38 PM,P,Y
+00601,Aditya Sharma,Sales,05-03-2026,9:23 AM,6:47 PM,P,Y
+00963,Riya Kapoor,Accounts,05-03-2026,09:34,5:48 PM,P,Y
+00074,Simran Verma,Support,06-03-2026,9:05 AM,19:13,P,N
+00175,Diya Kapoor,Sales,06-03-2026,09:23,19:32,P,Y
+00210,Meera Iyer,Warehouse,06-03-2026,09:26,5:43 PM,P,Y
+00033,Meera Mehta,Sales,06-03-2026,09:30,18:21,P,Y
+00487,Aryan Iyer,Warehouse,06-03-2026,9:11 AM,7:20 PM,P,N
+00711,Arjun Reddy,Support,06-03-2026,09:30,17:36,P,Y
+00601,Aditya Sharma,Sales,06-03-2026,09:10,18:08,P,N
+00963,Riya Kapoor,Accounts,06-03-2026,09:20,18:14,P,Y
+00074,Simran Verma,Support,07-03-2026,09:00,17:02,P,N
+00175,Diya Kapoor,Sales,07-03-2026,09:31,5:17 PM,P,Y
+00210,Meera Iyer,Warehouse,07-03-2026,9:21 AM,17:20,P,Y
+00033,Meera Mehta,Sales,07-03-2026,--,--,A,N
+00487,Aryan Iyer,Warehouse,07-03-2026,09:21,7:47 PM,P,Y
+00711,Arjun Reddy,Support,07-03-2026,9:09 AM,17:23,P,N
+00601,Aditya Sharma,Sales,07-03-2026,09:05,6:34 PM,P,N
+00963,Riya Kapoor,Accounts,07-03-2026,09:33,18:37,P,Y
+00074,Simran Verma,Support,09-03-2026,--,--,A,N
+00175,Diya Kapoor,Sales,09-03-2026,09:30,5:14 PM,P,Y
+00210,Meera Iyer,Warehouse,09-03-2026,09:31,19:03,P,Y
+00033,Meera Mehta,Sales,09-03-2026,9:30 AM,18:57,P,Y
+00487,Aryan Iyer,Warehouse,09-03-2026,9:28 AM,18:31,P,Y
+00711,Arjun Reddy,Support,09-03-2026,09:07,19:45,P,N
+00601,Aditya Sharma,Sales,09-03-2026,--,--,A,N
+00963,Riya Kapoor,Accounts,09-03-2026,09:08,18:45,P,N
+00074,Simran Verma,Support,10-03-2026,09:24,19:43,P,Y
+00175,Diya Kapoor,Sales,10-03-2026,09:21,19:17,P,Y
+00210,Meera Iyer,Warehouse,10-03-2026,09:31,6:13 PM,P,Y
+00033,Meera Mehta,Sales,10-03-2026,09:14,7:43 PM,P,N
+00487,Aryan Iyer,Warehouse,10-03-2026,--,--,A,N
+00711,Arjun Reddy,Support,10-03-2026,09:19,5:35 PM,P,Y
+00601,Aditya Sharma,Sales,10-03-2026,9:32 AM,18:13,P,Y
+00963,Riya Kapoor,Accounts,10-03-2026,09:03,5:42 PM,P,N
+00074,Simran Verma,Support,11-03-2026,09:07,18:06,P,N
+00175,Diya Kapoor,Sales,11-03-2026,09:01,6:16 PM,P,N
+00210,Meera Iyer,Warehouse,11-03-2026,09:05,19:48,P,N
+00033,Meera Mehta,Sales,11-03-2026,--,--,L,N
+00487,Aryan Iyer,Warehouse,11-03-2026,9:31 AM,6:22 PM,P,Y
+00711,Arjun Reddy,Support,11-03-2026,09:27,7:19 PM,P,Y
+00601,Aditya Sharma,Sales,11-03-2026,9:26 AM,17:05,P,Y
+00963,Riya Kapoor,Accounts,11-03-2026,09:11,18:28,P,N
+00074,Simran Verma,Support,12-03-2026,9:28 AM,19:57,P,Y
+00175,Diya Kapoor,Sales,12-03-2026,09:24,19:48,P,Y
+00210,Meera Iyer,Warehouse,12-03-2026,09:34,17:36,P,Y
+00033,Meera Mehta,Sales,12-03-2026,9:01 AM,6:51 PM,P,N
+00487,Aryan Iyer,Warehouse,12-03-2026,09:29,19:56,P,Y
+00711,Arjun Reddy,Support,12-03-2026,09:00,7:07 PM,P,N
+00601,Aditya Sharma,Sales,12-03-2026,09:35,6:26 PM,P,Y
+00963,Riya Kapoor,Accounts,12-03-2026,9:22 AM,18:13,P,Y
+00074,Simran Verma,Support,13-03-2026,09:16,18:22,P,Y
+00175,Diya Kapoor,Sales,13-03-2026,09:02,6:34 PM,P,N
+00210,Meera Iyer,Warehouse,13-03-2026,09:22,17:18,P,Y
+00033,Meera Mehta,Sales,13-03-2026,9:28 AM,17:46,P,Y
+00487,Aryan Iyer,Warehouse,13-03-2026,9:16 AM,7:44 PM,P,Y
+00711,Arjun Reddy,Support,13-03-2026,--,--,L,N
+00601,Aditya Sharma,Sales,13-03-2026,9:08 AM,18:18,P,N
+00963,Riya Kapoor,Accounts,13-03-2026,--,--,L,N

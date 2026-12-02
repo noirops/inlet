@@ -1,0 +1,31 @@
+Order ID;Order Date;Customer Name;Mobile No;Email;City;Product;Qty;Unit Price;Total Amount;Order Status
+OD-1111;13/03/2026;Rahul Agarwal;8327465501;rahul.agarwal26@outlook.com;Pune;Gaming Laptop;1;Rs.1,24,999.00;Rs.1,24,999.00;Delivered
+OD-1112;13/03/2026;Vivaan Joshi;7717112433;vivaan.joshi81@yahoo.in;Ludhiana;Wireless Earbuds;2;Rs.1,299.00;Rs.2,598.00;Shipped
+OD-1113;13/03/2026;André Fernandes;9801543161;meera.mehta6@gmail.com;Jalandhar;Gaming Laptop;1;Rs.1,24,999.00;Rs.1,24,999.00;Delivered
+OD-1114;13/03/2026;Ishaan Reddy;6520511482;ishaan.reddy77@outlook.com;Bengaluru;Wireless Earbuds;1;Rs.1,299.00;Rs.1,299.00;Delivered
+OD-1115;13/03/2026;Nisha Singh;6823861352;nisha.singh94@gmail.com;Delhi;Smart Watch;1;Rs.3,499.00;Rs.3,499.00;Delivered
+OD-1116;13/03/2026;Ishaan Singh;9378776040;ishaan.singh47@yahoo.in;Delhi;Bluetooth Speaker;3;Rs.2,499.00;Rs.7,497.00;Shipped
+OD-1117;13/03/2026;Riya Mehta;7427641297;riya.mehta40@yahoo.in;Jaipur;Gaming Laptop;two;Rs.1,24,999.00;Rs.1,24,999.00;Shipped
+OD-1118;14/03/2026;Riya Sharma;9139360550;riya.sharma37@outlook.com;Chandigarh;Smart Watch;3;Rs.3,499.00;Rs.10,497.00;Shipped
+OD-1119;14/03/2026;Priya Sharma;6564333879;priya.sharma22@yahoo.in;Lucknow;Notebook Set;2;Rs.249.00;Rs.498.00;Shipped
+;14/03/2026;Priya Verma;9444694037;priya.verma23@gmail.com;Pune;Wireless Earbuds;2;Rs.1,299.00;Rs.2,598.00;Shipped
+OD-1121;14/03/2026;Karan Singh;9075689651;karan.singh53@outlook.com;Bengaluru;Steel Water Bottle;2;Rs.449.00;Rs.898.00;Processing
+OD-1122;14/03/2026;Vivaan Iyer;7039622098;vivaan.iyer57@yahoo.in;Kochi;Bluetooth Speaker;2;Rs.2,499.00;Rs.4,998.00;Shipped
+OD-1123;14/03/2026;Rohan Joshi;6100989760;rohan.joshi4@gmail.com;Lucknow;Notebook Set;2;Rs.249.00;Rs.498.00;Delivered
+OD-1124;31/02/2026;Ishaan Bansal;6169298442;ishaan.bansal64@outlook.com;Delhi;Wireless Earbuds;2;Rs.1,299.00;Rs.2,598.00;Delivered
+OD-1125;14/03/2026;Riya Joshi;8317746643;riya.joshi22@outlook.com;Mumbai;Steel Water Bottle;1;Rs.449.00;Rs.449.00;Delivered
+OD-1126;14/03/2026;Vihaan Joshi;9921415344;vihaan.joshi57@outlook.com;Kochi;LED Desk Lamp;2;Rs.999.00;Rs.1,998.00;Processing
+OD-1127;15/03/2026;Riya Iyer;8218990332;riya.iyer10@gmail.com;Chandigarh;Steel Water Bottle;3;Rs.449.00;Rs.1,347.00;Processing
+OD-1128;15/03/2026;Riya Mehta;7271383129;priya@@mail.com;Jaipur;Yoga Mat;2;Rs.699.00;Rs.1,398.00;Delivered
+OD-1129;15/03/2026;Kabir Chopra;7952920742;kabir.chopra44@yahoo.in;Pune;Wireless Earbuds;3;Rs.1,299.00;Rs.3,897.00;Shipped
+OD-1130;15/03/2026;Simran Mehta;6763452606;simran.mehta93@yahoo.in;Pune;Laptop Backpack;2;Rs.1,799.00;Rs.3,598.00;Delivered
+;15/03/2026;Aditya Verma;8609658450;aditya.verma4@yahoo.in;Bengaluru;Smart Watch;1;Rs.3,499.00;Rs.3,499.00;Processing
+OD-1132;15/03/2026;Nisha Reddy;6013315604;nisha.reddy98@outlook.com;Jalandhar;Cotton Kurta;1;Rs.899.00;Rs.899.00;Processing
+OD-1133;15/03/2026;Kavya Agarwal;6959610101;kavya.agarwal74@outlook.com;Pune;LED Desk Lamp;2;Rs.999.00;Rs.1,998.00;Processing
+OD-1134;15/03/2026;Arjun Patel;6515753921;arjun.patel7@outlook.com;Delhi;Smart Watch;2;Rs.3,499.00;Rs.6,998.00;Shipped
+OD-1135;15-Mar-2026;Arjun Kapoor;7188904995;arjun.kapoor32@gmail.com;Bengaluru;Wireless Earbuds;3;Rs.1,299.00;Rs.3,897.00;Delivered
+OD-1136;16/03/2026;Rohan Iyer;9979516854;rohan.iyer19@yahoo.in;Jaipur;Laptop Backpack;1;Rs.1,799.00;Rs.1,799.00;Shipped
+OD-1137;16/03/2026;Saanvi Agarwal;8949806558;saanvi.agarwal46@yahoo.in;Delhi;Bluetooth Speaker;1;Rs.2,499.00;Rs.2,499.00;Shipped
+OD-1138;16/03/2026;Ishaan Mehta;9186340561;ishaan.mehta28@yahoo.in;Jaipur;Smart Watch;1;Rs.3,499.00;Rs.3,499.00;Shipped
+OD-1139;16/03/2026;Aarav Nair;8266981433;aarav.nair10@yahoo.in;Kochi;Notebook Set;3;Rs.249.00;Rs.747.00;Delivered
+OD-1140;16/03/2026;Saanvi Singh;8777638869;saanvi.singh10@outlook.com;Jalandhar;Wireless Earbuds;2;Rs.1,299.00;Rs.2,598.00;Shipped
