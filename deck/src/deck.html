@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inlet — CSV to MySQL Automated ETL Pipeline</title>
+<style>
+@font-face { font-family: "Geist"; src: url("{{FONT:geist}}") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Geist Mono"; src: url("{{FONT:geistmono}}") format("woff2"); font-weight: 100 900; font-display: block; }
+:root {
+  --canvas: #101010; --recess: #161514; --lift: #1d1a18; --hover: #252220; --bone: #eeeeee; --chalk: #fafafa;
+  --line: rgba(238,234,229,.09); --line-2: #3d3a39; --ink: #eeeeee; --ink-2: #b8b3b0; --ink-3: #8a8380; --faint: #5e5956;
+  --orange: #ee6018; --orange-ink: #ff8a52; --green: #a0ca92;
+  --sans: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --quint: cubic-bezier(.22,1,.36,1); --expo: cubic-bezier(0,0,.2,1); --spring: cubic-bezier(.34,1.4,.64,1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0a0a0a; color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+#deck { position: fixed; inset: 0; display: grid; place-items: center; }
+#stage { position: relative; width: 1920px; height: 1080px; background: var(--canvas); overflow: hidden; transform-origin: center; flex: none; }
+#stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .09; mix-blend-mode: overlay; z-index: 50;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* slides */
+.slide { position: absolute; inset: 0; padding: 96px 120px; opacity: 0; visibility: hidden; transition: opacity .6s var(--expo), visibility 0s .6s; }
+.slide.on { opacity: 1; visibility: visible; transition: opacity .6s var(--expo); }
+.eyebrow { font: 500 20px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); display: flex; align-items: center; gap: 14px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.o { background: var(--orange); } .dot.g { background: var(--green); } .dot.w { background: var(--ink); }
+h1, h2 { margin: 0; font-weight: 400; letter-spacing: -.035em; }
+h2 { font-size: 92px; line-height: 1.02; margin-top: 26px; }
+h2 span { display: block; } .g { color: var(--ink-3); }
+.mono { font-family: var(--mono); }
+.card { background: var(--recess); border: 1px solid var(--line); border-radius: 16px; }
+
+/* builds: every slide builds itself */
+[data-b] { opacity: 0; transition: opacity .7s var(--expo), transform .9s var(--quint), clip-path .9s var(--quint), filter .7s var(--expo); transition-delay: calc(var(--d, 0) * 1ms); }
+[data-b="rise"] { transform: translateY(40px); }
+[data-b="left"] { transform: translateX(-40px); }
+[data-b="zoom"] { transform: scale(.94); }
+[data-b="wipe"] { clip-path: inset(0 100% 0 0); opacity: 1; }
+[data-b="blur"] { filter: blur(14px); transform: translateY(10px); }
+.slide.on [data-b] { opacity: 1; transform: none; clip-path: inset(0 0 0 0); filter: none; }
+
+/* the signature element: one clean "row" that travels through the story */
+#row { position: absolute; z-index: 40; left: 0; top: 0; width: 0; height: 0; border-radius: 999px; pointer-events: none;
+  transition: left 1s var(--quint), top 1s var(--quint), width 1s var(--quint), height 1s var(--quint), border-radius 1s var(--quint),
+              background-color .8s var(--expo), border-color .8s var(--expo), box-shadow .8s var(--expo), opacity .6s var(--expo); }
+#row.fill { background: var(--green); border: 0 solid transparent; box-shadow: 0 0 40px rgba(160,202,146,.35); }
+#row.ring { background: rgba(160,202,146,.06); border: 2px solid var(--green); box-shadow: 0 0 0 6px rgba(160,202,146,.06); }
+#row.warn { background: rgba(238,96,24,.08); border: 2px solid var(--orange); box-shadow: 0 0 0 6px rgba(238,96,24,.07); }
+#row.bone { background: transparent; border: 2px solid var(--bone); box-shadow: 0 0 0 6px rgba(238,238,238,.05); }
+#row.blink { animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: .15; } }
+.anchor { position: absolute; pointer-events: none; }
+
+/* chrome */
+.chrome { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 60; }
+.chrome i { display: block; height: 100%; background: var(--green); width: 0; transition: width .6s var(--quint); }
+.count { position: fixed; right: 18px; bottom: 14px; z-index: 60; font: 500 12px/1 var(--mono); color: var(--ink-3); letter-spacing: .06em; }
+.hide-chrome .chrome, .hide-chrome .count { opacity: 0; }
+.notes-inline { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; max-height: 34vh; overflow: auto; background: rgba(16,16,16,.94); border-top: 1px solid var(--line-2); padding: 18px 28px 26px; font: 400 17px/1.55 var(--sans); color: var(--ink-2); display: none; }
+.notes-inline b { color: var(--ink); font-weight: 500; }
+.show-notes .notes-inline { display: block; }
+.start-hint { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 60; font: 500 13px/1 var(--mono); color: var(--ink-3); background: rgba(22,21,20,.9); border: 1px solid var(--line-2); border-radius: 999px; padding: 10px 16px; transition: opacity .6s; }
+
+/* ── 1 title ── */
+#s1 canvas { position: absolute; left: 0; right: 0; bottom: 0; width: 1920px; height: 560px; -webkit-mask-image: radial-gradient(70% 80% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(70% 80% at 50% 55%, #000 55%, transparent 100%); }
+#s1 .brand { display: flex; align-items: center; gap: 16px; font: 500 30px/1 var(--sans); letter-spacing: -.02em; }
+#s1 h1 { font-size: 150px; line-height: .98; margin-top: 86px; }
+#s1 h1 > span { display: block; } #s1 h1 .g { color: var(--ink-3); }
+#s1 .sub { margin-top: 34px; font: 400 30px/1.3 var(--sans); color: var(--ink-2); }
+#s1 .team { position: absolute; right: 120px; top: 100px; text-align: right; font: 400 20px/1.6 var(--sans); color: var(--ink-3); }
+#s1 .team b { color: var(--ink-2); font-weight: 400; }
+#s1 .team em { font-style: normal; font-family: var(--mono); font-size: 15px; color: var(--faint); letter-spacing: .02em; }
+
+/* ── 2 problem ── */
+#s2 .wrap { display: grid; grid-template-columns: 1.25fr .75fr; gap: 64px; margin-top: 60px; }
+.csv { padding: 26px 0; font: 400 22px/2.05 var(--mono); color: var(--ink-2); white-space: pre; position: relative; }
+.csv .ln { display: block; padding: 0 30px; position: relative; transition: background-color .5s var(--expo), color .5s; }
+.csv .no { display: inline-block; width: 42px; color: var(--faint); }
+.csv mark { background: transparent; color: inherit; border-radius: 6px; transition: background-color .5s var(--expo), color .5s, box-shadow .5s; }
+.csv mark.hot { background: rgba(238,96,24,.14); color: var(--orange-ink); box-shadow: 0 0 0 3px rgba(238,96,24,.14); }
+.issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; align-content: start; }
+.issues li { display: flex; align-items: center; gap: 16px; font: 400 26px/1.25 var(--sans); color: var(--ink-3); padding: 16px 20px; border-radius: 12px; border: 1px solid var(--line); opacity: .25; transition: opacity .5s, color .5s, border-color .5s, background-color .5s; }
+.issues li.lit { opacity: 1; color: var(--ink); border-color: rgba(238,96,24,.4); background: rgba(238,96,24,.05); }
+.issues li .k { font: 500 16px/1 var(--mono); color: var(--orange-ink); width: 30px; }
+
+/* ── 3 why ── */
+.titles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 60px; }
+.tcard { position: relative; padding: 28px; min-height: 180px; display: flex; flex-direction: column; gap: 14px; transition: opacity .8s var(--expo), border-color .8s, background-color .8s; }
+.tcard b { font: 400 30px/1.15 var(--sans); letter-spacing: -.015em; }
+.tcard span { font: 500 16px/1 var(--mono); color: var(--ink-3); }
+.tcard .tag { position: absolute; right: 22px; top: 22px; font: 500 14px/1 var(--mono); text-transform: uppercase; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--ink-3); }
+#s3.dim .tcard:not(.pick) { opacity: .28; }
+#s3 .pick .tag { color: var(--green); border-color: rgba(160,202,146,.5); }
+.domains { display: flex; gap: 18px; margin-top: 46px; align-items: center; font: 400 26px/1 var(--sans); color: var(--ink-2); }
+.domains .chip { font: 400 21px/1 var(--mono); padding: 16px 22px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--ink); }
+
+/* ── 4 solution ── */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 70px; position: relative; }
+.step { padding: 36px; min-height: 470px; display: flex; flex-direction: column; }
+.step .n { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); font: 500 24px/1 var(--sans); }
+.step h3 { margin: 30px 0 10px; font: 400 44px/1.1 var(--sans); letter-spacing: -.02em; }
+.step p { margin: 0; font: 400 25px/1.4 var(--sans); color: var(--ink-3); }
+.step .viz { margin-top: auto; height: 170px; border-radius: 12px; background: var(--canvas); border: 1px solid var(--line); position: relative; overflow: hidden; display: grid; place-items: center; }
+.mini-chips { display: grid; gap: 8px; width: 78%; }
+.mini-chips div { display: flex; justify-content: space-between; padding: 9px 14px; border-radius: 8px; background: var(--lift); font: 400 17px/1 var(--sans); }
+.mini-chips em { font: normal 500 14px/1 var(--mono); color: var(--green); }
+.slide.on .mini-chips div { animation: popin .5s var(--quint) both; }
+.mini-chips div:nth-child(2) { animation-delay: .9s !important; } .mini-chips div:nth-child(3) { animation-delay: 1.05s !important; } .mini-chips div:nth-child(1) { animation-delay: .75s !important; }
+@keyframes popin { from { opacity: 0; transform: translateY(10px); } }
+.folder { width: 150px; height: 104px; border-radius: 12px; background: var(--lift); border: 1px solid var(--line-2); position: relative; margin-top: 30px; }
+.folder::before { content: ""; position: absolute; left: 14px; top: -14px; width: 60px; height: 16px; border-radius: 8px 8px 0 0; background: var(--lift); border: 1px solid var(--line-2); border-bottom: 0; }
+.fdrop { position: absolute; left: 50%; top: 6px; width: 52px; height: 62px; margin-left: -26px; border-radius: 8px; background: var(--hover); border: 1px solid rgba(160,202,146,.6); font: 500 13px/60px var(--mono); text-align: center; color: var(--green); opacity: 0; }
+.slide.on .fdrop { animation: fdrop 2.4s var(--quint) 1s infinite; }
+@keyframes fdrop { 0% { opacity: 0; transform: translateY(-30px); } 20% { opacity: 1; } 60% { opacity: 1; transform: translateY(46px) scale(.85); } 75%, 100% { opacity: 0; transform: translateY(52px) scale(.8); } }
+.undo-viz { display: flex; align-items: center; gap: 26px; font: 400 64px/1 var(--sans); letter-spacing: -.03em; }
+.undo-viz .num { height: 64px; overflow: hidden; } .undo-viz .num span { display: block; height: 64px; transition: transform 1s var(--quint) 1.6s; }
+.slide.on .undo-viz .num span { transform: translateY(-64px); }
+.undo-viz .arr { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ink-2); display: grid; place-items: center; font-size: 30px; transition: transform 1s var(--quint) 1.4s; }
+.slide.on .undo-viz .arr { transform: rotate(-360deg); }
+
+/* ── 5 architecture ── */
+#s5 svg { position: absolute; left: 120px; top: 300px; width: 1680px; height: 690px; overflow: visible; }
+.box rect { fill: var(--recess); stroke: var(--line-2); stroke-width: 1.5; }
+.box text { fill: var(--ink); font: 400 27px var(--sans); }
+.box .s { fill: var(--ink-3); font: 400 19px var(--mono); }
+.flow { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 6 9; }
+.slide.on .flow { animation: dash 1.2s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -30; } }
+.pulse-dot { fill: var(--green); }
+.db rect { fill: #121a10; stroke: rgba(160,202,146,.55); }
+
+/* ── 6 stages ── */
+.track { position: relative; margin-top: 120px; height: 360px; }
+.track .line { position: absolute; left: 60px; right: 60px; top: 60px; height: 2px; background: var(--line-2); }
+.track .fillline { position: absolute; left: 60px; top: 60px; height: 2px; width: 0; background: var(--green); transition: width 4.2s linear .6s; }
+.slide.on .track .fillline { width: calc(100% - 120px); }
+.nodes { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
+.node { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+.node .c { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; background: var(--canvas); border: 2px solid var(--line-2); font: 400 46px/1 var(--sans); position: relative; z-index: 1; transition: border-color .4s, background-color .4s, color .4s; transition-delay: calc(.6s + var(--k) * .6s); }
+.slide.on .node .c { border-color: var(--green); }
+.node b { font: 400 28px/1.1 var(--sans); }
+.node span { font: 400 19px/1.35 var(--sans); color: var(--ink-3); max-width: 220px; }
+.tokens { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 30px; }
+.tok { display: flex; align-items: center; gap: 22px; padding: 22px 28px; font: 400 30px/1 var(--mono); }
+.tok .from { color: var(--orange-ink); } .tok .to { color: var(--green); }
+.tok .arrowline { flex: 1; height: 2px; background: linear-gradient(90deg, var(--orange), var(--green)); transform-origin: left; transform: scaleX(0); transition: transform 1.2s var(--quint) 2.2s; }
+.slide.on .tok .arrowline { transform: scaleX(1); }
+.tok .to { opacity: 0; transition: opacity .6s 3.1s; } .slide.on .tok .to { opacity: 1; }
+
+/* ── 7 algorithms ── */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 56px; }
+.panel { padding: 40px; min-height: 640px; }
+.panel h3 { margin: 0 0 8px; font: 400 42px/1.1 var(--sans); letter-spacing: -.02em; }
+.panel .lead { font: 400 23px/1.4 var(--sans); color: var(--ink-3); margin: 0 0 34px; }
+.bar { display: grid; grid-template-columns: 190px 1fr 170px; align-items: center; gap: 18px; margin-bottom: 22px; font: 400 23px/1 var(--sans); }
+.bar .t { height: 14px; border-radius: 8px; background: var(--hover); overflow: hidden; }
+.bar .t i { display: block; height: 100%; width: var(--w); background: var(--green); border-radius: 8px; transform-origin: left; transform: scaleX(0); transition: transform 1.2s var(--quint); transition-delay: calc(var(--d) * 1ms); }
+.bar .t i.o { background: var(--ink-2); }
+.slide.on .bar .t i { transform: scaleX(1); }
+.bar em { font: normal 500 19px/1 var(--mono); color: var(--ink-2); text-align: right; }
+.ladder { display: grid; gap: 12px; }
+.rung { display: grid; grid-template-columns: 1fr 110px; align-items: center; padding: 18px 22px; border-radius: 12px; border: 1px solid var(--line); font: 400 24px/1 var(--sans); }
+.rung em { font: normal 500 20px/1 var(--mono); text-align: right; color: var(--green); }
+.match { display: flex; align-items: center; gap: 0; margin-top: 34px; font: 400 26px/1 var(--mono); }
+.match .chip { padding: 16px 22px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--lift); }
+.match .chip.c2 { color: var(--green); border-color: rgba(160,202,146,.5); }
+.match .wire { width: 120px; height: 2px; background: var(--green); transform-origin: left; transform: scaleX(0); transition: transform .9s var(--quint) 1.6s; }
+.slide.on .match .wire { transform: scaleX(1); }
+.match .saved { margin-left: 22px; font: 400 20px/1.3 var(--sans); color: var(--ink-3); }
+
+/* ── 8 never twice ── */
+.three { display: grid; grid-template-columns: .9fr 1.25fr .85fr; gap: 28px; margin-top: 56px; }
+.three .card { padding: 34px; min-height: 610px; }
+.three h3 { margin: 0 0 26px; font: 400 34px/1.1 var(--sans); letter-spacing: -.02em; }
+.mrow { padding: 16px 20px; border-radius: 10px; background: var(--lift); border: 1px solid var(--line-2); font: 400 21px/1 var(--mono); color: var(--ink-2); }
+.merge { position: relative; height: 150px; }
+.merge .mrow { position: absolute; left: 0; right: 0; top: 46px; }
+.merge .ra { animation: none; } .slide.on .merge .ra { animation: mA 1.6s var(--quint) .6s both; }
+.slide.on .merge .rb { animation: mB 1.6s var(--quint) .6s both; }
+@keyframes mA { from { transform: translateY(-48px); } }
+@keyframes mB { 0% { transform: translateY(48px); opacity: 1; } 70% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+.fp { font: 400 20px/1.5 var(--mono); color: var(--green); margin-top: 6px; }
+.small { font: 400 21px/1.45 var(--sans); color: var(--ink-3); margin-top: 24px; }
+.sql { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sql li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); font: 400 19px/1.35 var(--mono); color: var(--ink-3); transition: color .4s, border-color .4s, background-color .4s; transition-delay: calc(.5s + var(--k) * .45s); }
+.slide.on .sql li { color: var(--ink); border-color: var(--line-2); background: var(--lift); }
+.sql li b { font-weight: 500; color: var(--ink-3); }
+.proof { display: grid; gap: 16px; }
+.proof div { padding: 20px; border-radius: 12px; background: var(--lift); border: 1px solid var(--line); }
+.proof span { display: block; font: 400 19px/1.3 var(--sans); color: var(--ink-3); }
+.proof b { display: block; font: 400 46px/1.1 var(--sans); letter-spacing: -.02em; margin-top: 8px; }
+
+/* ── 9 interface ── */
+.shots { position: relative; margin-top: 46px; height: 720px; perspective: 2200px; }
+.shot { position: absolute; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); box-shadow: 0 40px 80px rgba(0,0,0,.55); background: var(--recess); transform-style: preserve-3d; }
+.shot img { display: block; width: 100%; }
+.shot figcaption { position: absolute; left: 16px; bottom: 14px; font: 500 16px/1 var(--mono); padding: 9px 12px; border-radius: 999px; background: rgba(16,16,16,.85); border: 1px solid var(--line-2); color: var(--ink); }
+.s9a { left: 0; top: 30px; width: 720px; transform: rotateY(16deg) rotateX(4deg) translateZ(-60px); }
+.s9b { left: 560px; top: 0; width: 800px; z-index: 2; transform: translateZ(40px); }
+.s9c { right: 0; top: 60px; width: 640px; transform: rotateY(-16deg) rotateX(4deg) translateZ(-60px); }
+.slide.on .s9a { animation: drift1 9s ease-in-out infinite alternate; } .slide.on .s9c { animation: drift2 9s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: rotateY(12deg) rotateX(3deg) translateZ(-40px) translateY(-10px); } }
+@keyframes drift2 { to { transform: rotateY(-12deg) rotateX(3deg) translateZ(-40px) translateY(-10px); } }
+.tokens-strip { position: absolute; left: 0; bottom: 0; display: flex; gap: 14px; align-items: center; font: 500 16px/1 var(--mono); color: var(--ink-3); }
+.sw { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-2); }
+
+/* ── 10 results ── */
+.res { display: grid; grid-template-columns: 1fr 760px; gap: 44px; margin-top: 50px; }
+.tl { display: grid; gap: 14px; }
+.tli { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; padding: 22px 26px; }
+.tli .w { font: 400 27px/1.15 var(--sans); } .tli .w small { display: block; font: 500 16px/1.4 var(--mono); color: var(--ink-3); margin-top: 6px; }
+.nums { display: flex; gap: 34px; }
+.nums div { font: 400 18px/1.2 var(--sans); color: var(--ink-3); }
+.nums b { display: block; font: 400 42px/1.1 var(--sans); color: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.nums b.gr { color: var(--green); } .nums b.or { color: var(--orange-ink); }
+.res .shotbox { border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); align-self: start; }
+.res .shotbox img { display: block; width: 100%; }
+
+/* ── 11 production ── */
+.prod { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 56px; }
+.term { background: #0b0b0b; border: 1px solid var(--line-2); border-radius: 16px; overflow: hidden; }
+.term .bar2 { display: flex; gap: 9px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.term .bar2 i { width: 13px; height: 13px; border-radius: 50%; background: var(--hover); }
+.term pre { margin: 0; padding: 24px 28px; font: 400 21px/1.7 var(--mono); color: var(--ink-2); white-space: pre-wrap; min-height: 330px; }
+.term .ok { color: var(--green); }
+.checks { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.checks li { display: flex; gap: 14px; align-items: center; font: 400 22px/1.25 var(--sans); padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); }
+.checks li::before { content: "✓"; width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(160,202,146,.14); color: var(--green); font-size: 16px; }
+.deploy { padding: 36px; display: grid; gap: 18px; align-content: start; }
+.dnode { display: flex; align-items: center; gap: 20px; padding: 22px 26px; border-radius: 14px; background: var(--lift); border: 1px solid var(--line-2); font: 400 27px/1.1 var(--sans); }
+.dnode small { display: block; font: 500 17px/1.4 var(--mono); color: var(--ink-3); margin-top: 6px; }
+.dnode .ic { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; background: var(--canvas); border: 1px solid var(--line-2); font: 500 18px/1 var(--mono); flex: none; }
+.dlink { height: 34px; width: 2px; margin-left: 52px; background: repeating-linear-gradient(180deg, var(--ink-3) 0 5px, transparent 5px 10px); }
+.live { display: inline-flex; align-items: center; gap: 12px; margin-top: 10px; padding: 16px 22px; border-radius: 999px; border: 1px solid rgba(160,202,146,.5); font: 400 24px/1 var(--mono); color: var(--green); }
+
+/* ── 12 thanks ── */
+#s12 h1 { font-size: 220px; line-height: .9; margin-top: 230px; letter-spacing: -.05em; }
+#s12 .next { position: absolute; right: 120px; top: 300px; width: 620px; }
+#s12 .next h3 { margin: 0 0 18px; font: 500 18px/1 var(--mono); text-transform: uppercase; color: var(--ink-3); letter-spacing: .04em; }
+#s12 .next li { list-style: none; padding: 18px 0; border-top: 1px solid var(--line); font: 400 27px/1.3 var(--sans); color: var(--ink-2); }
+#s12 .next ul { margin: 0; padding: 0; }
+#s12 .q { margin-top: 30px; font: 400 44px/1.2 var(--sans); color: var(--ink-3); }
+#s12 .links { position: absolute; left: 120px; bottom: 96px; display: flex; gap: 40px; font: 400 22px/1 var(--mono); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div id="deck"><div id="stage">
+
+<!-- 1 · TITLE -->
+<section class="slide" id="s1" data-title="Inlet" data-notes="<b>Arpit</b> — Good morning. We're Arpit and Shubh, and this is Inlet: our CSV to MySQL automated ETL pipeline. In one line: messy files go in, clean MySQL comes out — and after you teach it once, every file after that loads itself. The animation behind me is the whole product: messy cells on the left, Inlet in the middle, clean rows stacking into the database on the right, and the few bad rows dropping into a 'set aside' tray instead of breaking the load.">
+  <canvas id="flow"></canvas>
+  <div class="brand" data-b="rise"><svg width="44" height="44" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#eeeeee"/><path d="M10 9v14M16 9v14M22 13v10" stroke="#101010" stroke-width="2.6" stroke-linecap="round"/><circle cx="22" cy="8.5" r="2.4" fill="#ee6018"/></svg>Inlet</div>
+  <div class="team" data-b="rise" style="--d:500"><b>Arpit Singh</b> <em>interface · algorithms</em><br><b>Shubh Srivastava</b> <em>engine · deployment</em><br><span class="mono" style="font-size:15px;color:#5e5956">BCA (AI &amp; ML) · LPU · 2026</span></div>
+  <h1 data-b="blur" style="--d:150"><span>Messy files in.</span><span class="g"><span id="t1line">Clean MySQL out.</span></span></h1>
+  <div class="sub" data-b="rise" style="--d:400">CSV to MySQL Automated ETL Pipeline · Python · SQL · MySQL</div>
+  <i class="anchor" data-row="fill blink" id="a1"></i>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide" id="s2" data-title="The problem" data-notes="<b>Arpit</b> — Businesses get the same spreadsheet every week: a sales export, an attendance sheet, a marks list. The first import is easy. The tenth is the problem, because every week it's a little different. Watch the file — [problems light up] a report title above the header, rupee amounts with Indian commas, a phone number Excel turned into 9.87E+09, dates where we can't tell 03/04 from 04/03, a renamed column, the same order twice, and a Grand Total row. Someone fixes this by hand every single week.">
+  <div class="eyebrow" data-b="rise"><span class="dot o"></span>The problem</div>
+  <h2 data-b="rise" style="--d:100"><span>The first import is easy.</span><span class="g">The tenth one is the problem.</span></h2>
+  <div class="wrap">
+    <div class="card csv" data-b="zoom" style="--d:300" id="csv"></div>
+    <ul class="issues" id="issues" data-b="rise" style="--d:400">
+      <li data-k="0"><span class="k">01</span>Report title above the header</li>
+      <li data-k="1"><span class="k">02</span>₹ amounts with Indian commas</li>
+      <li data-k="2"><span class="k">03</span>Phone number broken by Excel</li>
+      <li data-k="3"><span class="k">04</span>03/04 — March or April?</li>
+      <li data-k="4"><span class="k">05</span>Column renamed this week</li>
+      <li data-k="5"><span class="k">06</span>Same order exported twice</li>
+      <li data-k="6"><span class="k">07</span>A “Grand Total” row</li>
+    </ul>
+  </div>
+  <i class="anchor" data-row="warn" id="a2"></i>
+</section>
+
+<!-- 3 · WHY THIS -->
+<section class="slide" id="s3" data-title="Why this project" data-notes="<b>Shubh</b> — We had six titles to choose from. Notice something: five of them are a dataset — students, attendance, sales, weather, patients. Only one is an engine: the CSV to MySQL pipeline. If we pick a dataset, we're locked into one domain. If we build the engine, the other titles become demo data. So that's what we did — the same engine loads student marks, biometric attendance and e-commerce orders, with no code changes, just different rules.">
+  <div class="eyebrow" data-b="rise"><span class="dot w"></span>Why we chose it</div>
+  <h2 data-b="rise" style="--d:100"><span>Five titles were datasets.</span><span class="g">One was an engine.</span></h2>
+  <div class="titles">
+    <div class="card tcard" data-b="rise" style="--d:250"><span>Python · Pandas · MySQL</span><b>Student Data Management Pipeline</b><i class="tag">dataset</i></div>
+    <div class="card tcard pick" data-b="rise" style="--d:330" id="pick"><span>Python · SQL · MySQL</span><b>CSV to MySQL Automated ETL Pipeline</b><i class="tag">engine</i></div>
+    <div class="card tcard" data-b="rise" style="--d:410"><span>Python · Pandas · Excel</span><b>Employee Attendance Data Processing</b><i class="tag">dataset</i></div>
+    <div class="card tcard" data-b="rise" style="--d:490"><span>Python · SQL · Power BI</span><b>E-commerce Sales Data Analysis</b><i class="tag">dataset</i></div>
+    <div class="card tcard" data-b="rise" style="--d:570"><span>Python · REST API · MySQL</span><b>Weather Data Collection &amp; Storage</b><i class="tag">dataset</i></div>
+    <div class="card tcard" data-b="rise" style="--d:650"><span>Python · MongoDB · Pandas</span><b>Hospital Patient Data Processing</b><i class="tag">dataset</i></div>
+  </div>
+  <div class="domains" data-b="rise" style="--d:1900">The others became our demo data <span class="chip">marks.csv</span><span class="chip">attendance.csv</span><span class="chip">orders.csv</span></div>
+  <i class="anchor" data-row="ring" id="a3"></i>
+</section>
+
+<!-- 4 · SOLUTION -->
+<section class="slide" id="s4" data-title="The idea" data-notes="<b>Arpit</b> — So the idea is simple. Step one: teach it once — you show Inlet one sample file and it works out every column and its type, and creates the MySQL table. Step two: drop new files — upload next week's file, or just copy it into a folder and it loads by itself. Step three: check or undo — you see exactly what was added, updated or set aside, and if it was the wrong file, one click takes it all back. No code, no formulas.">
+  <div class="eyebrow" data-b="rise"><span class="dot g"></span>The idea</div>
+  <h2 data-b="rise" style="--d:100"><span>Teach it once.</span><span class="g">Every file after that loads itself.</span></h2>
+  <div class="steps">
+    <div class="card step" data-b="rise" style="--d:300"><div class="n" id="n1">1</div><h3>Teach</h3><p>Show it one sample. It works out every column.</p>
+      <div class="viz"><div class="mini-chips"><div>Order Date<em>date</em></div><div>Mobile No<em>phone</em></div><div>Amount<em>₹ number</em></div></div></div></div>
+    <div class="card step" data-b="rise" style="--d:450"><div class="n">2</div><h3>Drop</h3><p>Upload next week's file, or copy it into a folder.</p>
+      <div class="viz"><div class="folder"><div class="fdrop">csv</div></div></div></div>
+    <div class="card step" data-b="rise" style="--d:600"><div class="n">3</div><h3>Check or undo</h3><p>See what changed. One click takes it back.</p>
+      <div class="viz"><div class="undo-viz"><div class="arr">↺</div><div class="num"><span>108</span><span>58</span></div></div></div></div>
+  </div>
+  <i class="anchor" data-row="ring" id="a4"></i>
+</section>
+
+<!-- 5 · ARCHITECTURE -->
+<section class="slide" id="s5" data-title="Architecture" data-notes="<b>Shubh</b> — Here's the architecture. One Python process: FastAPI serves both the home page and the app. All the real work is in our engine — extract, match, transform, validate, load — plain Python modules with hand-written SQL, no ORM. MySQL holds two databases: inlet_meta for Inlet's own state — pipelines, versioned rules, runs and set-aside rows — and inlet_data, one clean table per pipeline plus a history table for undo. A background thread watches each pipeline's inbox folder; that's the 'automated' part. In production the app runs on Render and MySQL on Aiven, over TLS.">
+  <div class="eyebrow" data-b="rise"><span class="dot w"></span>Architecture</div>
+  <h2 data-b="rise" style="--d:100"><span>One Python process.</span><span class="g">Two MySQL databases.</span></h2>
+  <svg viewBox="0 0 1680 690" data-b="fade" style="--d:300">
+    <path class="flow" d="M300 150 H 470"/><path class="flow" d="M770 150 H 930"/>
+    <path class="flow" d="M1250 120 C 1320 120 1330 70 1390 70"/><path class="flow" d="M1250 180 C 1320 180 1330 250 1390 250"/>
+    <path class="flow" d="M1090 430 V 230"/><path class="flow" d="M300 520 H 930"/>
+    <circle class="pulse-dot" r="7"><animateMotion dur="2.4s" repeatCount="indefinite" path="M300 150 H 470 M770 150 H 930"/></circle>
+    <circle class="pulse-dot" r="7"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M1250 120 C 1320 120 1330 70 1390 70"/></circle>
+    <g class="box"><rect x="0" y="80" width="300" height="140" rx="16"/><text x="30" y="140">Browser</text><text class="s" x="30" y="178">/  home · /app</text></g>
+    <g class="box"><rect x="470" y="80" width="300" height="140" rx="16"/><text x="500" y="140">FastAPI</text><text class="s" x="500" y="178">routes · pages · API</text></g>
+    <g class="box"><rect x="930" y="40" width="320" height="220" rx="16"/><text x="960" y="100">Engine</text>
+      <text class="s" x="960" y="140">extract.py · contract.py</text><text class="s" x="960" y="172">clean.py · profile.py</text><text class="s" x="960" y="204">runner.py · sqlgen.py</text></g>
+    <g class="box db"><rect x="1390" y="0" width="290" height="140" rx="16"/><text x="1418" y="56">inlet_meta</text><text class="s" x="1418" y="94">pipelines · rules</text><text class="s" x="1418" y="122">runs · set aside</text></g>
+    <g class="box db"><rect x="1390" y="180" width="290" height="140" rx="16"/><text x="1418" y="236">inlet_data</text><text class="s" x="1418" y="274">one table per feed</text><text class="s" x="1418" y="302">+ __history (undo)</text></g>
+    <g class="box"><rect x="930" y="430" width="320" height="140" rx="16"/><text x="960" y="490">Inbox watcher</text><text class="s" x="960" y="528">background thread · 4 s</text></g>
+    <g class="box"><rect x="0" y="450" width="300" height="140" rx="16"/><text x="30" y="510">Folder</text><text class="s" x="30" y="548">drop a CSV here</text></g>
+    <g class="box"><rect x="1390" y="450" width="290" height="140" rx="16"/><text x="1418" y="506">Render + Aiven</text><text class="s" x="1418" y="544">app · MySQL over TLS</text></g>
+  </svg>
+  <i class="anchor" data-row="bone" style="left:1046px;top:336px;width:332px;height:232px;border-radius:20px"></i>
+</section>
+
+<!-- 6 · SEVEN STAGES -->
+<section class="slide" id="s6" data-title="Seven stages" data-notes="<b>Shubh</b> — Every file goes through the same seven stages. Extract finds the real header and drops titles and totals, and handles encodings like Windows-1252. Match pairs the file's columns with the pipeline, even if they were renamed. Transform cleans values by type — watch the rupee amount become a plain decimal and the Indian date become an ISO date. Validate sets aside bad rows with a reason. Stage bulk-inserts into a temporary table, Merge writes everything in one transaction, and Record logs the run: counts, a fingerprint of the file, and the exact SQL.">
+  <div class="eyebrow" data-b="rise"><span class="dot g"></span>How a file flows</div>
+  <h2 data-b="rise" style="--d:100"><span>Seven stages.</span><span class="g">Every file, every time.</span></h2>
+  <div class="track" data-b="fade" style="--d:300">
+    <div class="line"></div><div class="fillline"></div>
+    <div class="nodes">
+      {{STAGES}}
+    </div>
+  </div>
+  <div class="tokens">
+    <div class="card tok" data-b="rise" style="--d:1400"><span class="from">₹1,23,456.50</span><span class="arrowline"></span><span class="to">123456.50</span></div>
+    <div class="card tok" data-b="rise" style="--d:1600"><span class="from">03/04/2026</span><span class="arrowline"></span><span class="to">2026-04-03</span></div>
+  </div>
+  <i class="anchor" data-row="fill" id="a6"></i>
+</section>
+
+<!-- 7 · ALGORITHMS -->
+<section class="slide" id="s7" data-title="The smart parts" data-notes="<b>Arpit</b> — Two pieces make it feel smart, and both are rules, not guesswork. Left: type detection. For every column we count how many values parse as each type, and pick the most specific type that fits at least 80% of them — so Mobile No is a phone at 98%, because one value was broken by Excel, and that one row will be set aside. Codes like 00123 stay text, so the zeros aren't lost. Right: column matching. When next week's file says 'Phone' instead of 'Mobile No', we try an exact name, then a remembered alias, then a synonym list, then similar spelling using difflib. Phone matches mobile_no as a synonym at 95%, and once you confirm it, it's saved — the rules become version 2.">
+  <div class="eyebrow" data-b="rise"><span class="dot g"></span>The algorithms</div>
+  <h2 data-b="rise" style="--d:100"><span>Rules, not guesswork.</span></h2>
+  <div class="two">
+    <div class="card panel" data-b="rise" style="--d:250">
+      <h3>Type detection</h3><p class="lead">Pick the most specific type that fits ≥ 80% of values.</p>
+      <div class="bar"><span>Order Date</span><span class="t"><i style="--w:100%;--d:600"></i></span><em>date 100%</em></div>
+      <div class="bar"><span>Mobile No</span><span class="t"><i style="--w:98%;--d:750"></i></span><em>phone 98%</em></div>
+      <div class="bar"><span>Amount</span><span class="t"><i style="--w:100%;--d:900"></i></span><em>₹ decimal</em></div>
+      <div class="bar"><span>Qty</span><span class="t"><i style="--w:100%;--d:1050"></i></span><em>integer</em></div>
+      <div class="bar"><span>Emp Code</span><span class="t"><i class="o" style="--w:100%;--d:1200"></i></span><em>text · 00123</em></div>
+      <p class="small">Codes with leading zeros stay text. Ambiguous 03/04 is read day-first, and flagged.</p>
+    </div>
+    <div class="card panel" data-b="rise" style="--d:400">
+      <h3>Column matching</h3><p class="lead">Renamed columns still find their place.</p>
+      <div class="ladder">
+        <div class="rung">Exact name<em>100%</em></div>
+        <div class="rung">Remembered alias<em>100%</em></div>
+        <div class="rung">Synonym · mobile = phone<em>95%</em></div>
+        <div class="rung">Similar spelling · difflib<em>ratio</em></div>
+      </div>
+      <div class="match"><span class="chip" id="m1">Phone</span><span class="wire"></span><span class="chip c2">mobile_no</span><span class="saved">saved as an alias<br>→ rules v2</span></div>
+    </div>
+  </div>
+  <i class="anchor" data-row="ring" id="a7"></i>
+</section>
+
+<!-- 8 · NEVER TWICE -->
+<section class="slide" id="s8" data-title="Never twice, always reversible" data-notes="<b>Shubh</b> — Three guarantees. First, never twice: every row gets a SHA-256 fingerprint of its key, stored in a UNIQUE column, so loading the same data again changes nothing — we proved it by loading week one twice: zero new rows, 58 unchanged. Second, all or nothing: the merge is one transaction — staging table, copy the old versions to a history table, update what changed, insert what's new, commit. If anything fails, nothing changes. Third, reversible: because old versions are kept, undo restores them. Undoing week three removed exactly its 25 rows.">
+  <div class="eyebrow" data-b="rise"><span class="dot g"></span>Reliability</div>
+  <h2 data-b="rise" style="--d:100"><span>Never twice.</span><span class="g">Always reversible.</span></h2>
+  <div class="three">
+    <div class="card" data-b="rise" style="--d:250"><h3>Fingerprints</h3>
+      <div class="merge"><div class="mrow ra">OD-1046 · Shipped</div><div class="mrow rb">OD-1046 · Shipped</div></div>
+      <div class="fp">_row_key = sha256(key)<br>UNIQUE index → one row</div>
+      <p class="small">A changed row gets a new <span class="mono">_row_hash</span>, so it's updated, never duplicated.</p></div>
+    <div class="card" data-b="rise" style="--d:400"><h3>One transaction</h3>
+      <ol class="sql">
+        <li style="--k:0"><b>1</b>CREATE TEMPORARY TABLE staging</li>
+        <li style="--k:1"><b>2</b>INSERT rows · 1,000 per batch</li>
+        <li style="--k:2"><b>3</b>copy old versions → __history</li>
+        <li style="--k:3"><b>4</b>UPDATE … JOIN where changed</li>
+        <li style="--k:4"><b>5</b>INSERT … SELECT where new</li>
+        <li style="--k:5" id="commit"><b>6</b>COMMIT</li>
+      </ol></div>
+    <div class="card proof" data-b="rise" style="--d:550;padding:34px">
+      <h3 style="margin:0">Proof</h3>
+      <div><span>Week 1 loaded again</span><b>0 new · 58 same</b></div>
+      <div><span>Undo week 3</span><b>−25 rows</b></div>
+      <div><span>Old values restored</span><b>6 orders</b></div>
+    </div>
+  </div>
+  <i class="anchor" data-row="ring" id="a8"></i>
+</section>
+
+<!-- 9 · INTERFACE -->
+<section class="slide" id="s9" data-title="Interface" data-notes="<b>Arpit</b> — The interface had one rule: it should explain itself without paragraphs. The home page opens on a 3D view of the pipeline you can drag. The 'Make it messy' workbench runs the real engine live — turn the dial and you watch a file get worse while the output stays clean. Inside the app, wires show how a new file's columns match the pipeline, and a spotlight tour points at the next thing to do. Everything comes from one token file — warm near-black, one green for 'clean', one orange for 'needs attention' — and it's keyboard-accessible and contrast-checked.">
+  <div class="eyebrow" data-b="rise"><span class="dot g"></span>Interface</div>
+  <h2 data-b="rise" style="--d:100"><span>Built to explain itself.</span></h2>
+  <div class="shots">
+    <figure class="shot s9a" data-b="fade" style="--d:300;margin:0"><img src="{{IMG:hero}}" alt="Home page with the 3D pipeline"><figcaption>3D pipeline · drag it</figcaption></figure>
+    <figure class="shot s9c" data-b="fade" style="--d:450;margin:0"><img src="{{IMG:check_week2}}" alt="Column matching wires"><figcaption>column-matching wires</figcaption></figure>
+    <figure class="shot s9b" data-b="zoom" style="--d:600;margin:0" id="wb"><img src="{{IMG:workbench}}" alt="Live engine workbench"><figcaption>live engine · turn the dial</figcaption></figure>
+    <div class="tokens-strip" data-b="rise" style="--d:1100"><span class="sw" style="background:#101010"></span><span class="sw" style="background:#1d1a18"></span><span class="sw" style="background:#eeeeee"></span><span class="sw" style="background:#a0ca92"></span><span class="sw" style="background:#ee6018"></span>one token file · both surfaces · WCAG AA</div>
+  </div>
+  <i class="anchor" data-row="ring" id="a9"></i>
+</section>
+
+<!-- 10 · RESULTS -->
+<section class="slide" id="s10" data-title="Real results" data-notes="<b>Arpit</b> — These numbers are real runs, not mock-ups. Week one: 61 rows read, 58 loaded, 2 set aside — the Excel-broken phone and a bad email — and a repeated order merged. Week one again: nothing new, 58 unchanged. Week two arrived through the inbox folder with renamed columns and a new date format: 50 new orders, 6 updated because their status changed, 9 unchanged — and Inlet learned the new names. Week three was a Windows-encoded, semicolon-separated file: 25 loaded, 5 set aside with reasons. [Switch to the live site if time allows.]">
+  <div class="eyebrow" data-b="rise"><span class="dot g"></span>Real output</div>
+  <h2 data-b="rise" style="--d:100"><span>Real files.</span><span class="g">Real numbers.</span></h2>
+  <div class="res">
+    <div class="tl">
+      <div class="card tli" data-b="left" style="--d:300"><div class="w">Week 1<small>upload · 61 rows</small></div><div class="nums"><div><b class="gr" data-to="58">0</b>new</div><div><b class="or" data-to="2">0</b>set aside</div><div><b data-to="1">0</b>merged</div></div></div>
+      <div class="card tli" data-b="left" style="--d:450"><div class="w">Week 1 again<small>same file</small></div><div class="nums"><div><b data-to="0">0</b>new</div><div><b data-to="58">0</b>unchanged</div></div></div>
+      <div class="card tli" data-b="left" style="--d:600"><div class="w">Week 2<small>inbox · renamed cols</small></div><div class="nums"><div><b class="gr" data-to="50">0</b>new</div><div id="upd"><b data-to="6">0</b>updated</div><div><b data-to="9">0</b>unchanged</div></div></div>
+      <div class="card tli" data-b="left" style="--d:750"><div class="w">Week 3<small>Windows-1252 · “;”</small></div><div class="nums"><div><b class="gr" data-to="25">0</b>new</div><div><b class="or" data-to="5">0</b>set aside</div></div></div>
+    </div>
+    <div class="shotbox" data-b="zoom" style="--d:500"><img src="{{IMG:run_week3}}" alt="Run report for week 3"></div>
+  </div>
+  <i class="anchor" data-row="ring" id="a10"></i>
+</section>
+
+<!-- 11 · PRODUCTION -->
+<section class="slide" id="s11" data-title="Tested & live" data-notes="<b>Shubh</b> — It's tested and it's live. Nine automated tests cover the cleaning rules and the full three-week story against real MySQL — and they pass with Aiven's 'every table needs a primary key' rule switched on. For production we added TLS to the database, security headers, a rate limit on the public demo, a health check that Render uses, proper 404 and 500 pages, and cache-safe versioned assets. The code is on GitHub, the app runs on Render, and MySQL runs on Aiven.">
+  <div class="eyebrow" data-b="rise"><span class="dot g"></span>Production</div>
+  <h2 data-b="rise" style="--d:100"><span>Tested.</span><span class="g">Deployed. Live.</span></h2>
+  <div class="prod">
+    <div data-b="rise" style="--d:250">
+      <div class="term"><div class="bar2"><i></i><i></i><i></i></div><pre id="term"></pre></div>
+      <ul class="checks">
+        <li>TLS to MySQL</li><li>Security headers</li><li>Rate-limited demo</li><li>Health check</li><li>404 / 500 pages</li><li>Versioned assets</li>
+      </ul>
+    </div>
+    <div class="card deploy" data-b="rise" style="--d:450">
+      <div class="dnode"><span class="ic">GH</span><div>GitHub<small>github.com/noirops/inlet</small></div></div><div class="dlink"></div>
+      <div class="dnode"><span class="ic">R</span><div>Render · web app<small>uvicorn · /healthz</small></div></div><div class="dlink"></div>
+      <div class="dnode"><span class="ic">A</span><div>Aiven · MySQL 8<small>TLS · primary keys everywhere</small></div></div>
+      <div><span class="live" id="live"><span class="dot g"></span>{{LIVE_URL}}</span></div>
+    </div>
+  </div>
+  <i class="anchor" data-row="fill" id="a11"></i>
+</section>
+
+<!-- 12 · THANK YOU -->
+<section class="slide" id="s12" data-title="Thank you" data-notes="<b>Shubh</b> — What's next: Excel and Google Sheets as sources; AI-assisted matching trained on the aliases users confirm — real training data the product already collects; and asking your data questions in plain English. <b>Arpit</b> — Thank you. We'd love to show it live, and we're happy to take questions.">
+  <div class="next" data-b="rise" style="--d:600"><h3>What's next</h3><ul>
+    <li>Excel &amp; Google Sheets as sources</li><li>AI matching, trained on confirmed aliases</li><li>Ask your data in plain English</li></ul></div>
+  <h1 data-b="blur" style="--d:150"><span id="thanks">Thank you</span></h1>
+  <div class="q" data-b="rise" style="--d:400">Questions?</div>
+  <div class="links" data-b="rise" style="--d:800"><span>{{LIVE_URL}}</span><span>github.com/noirops/inlet</span></div>
+  <i class="anchor" data-row="fill" id="a12"></i>
+</section>
+
+<div id="row"></div>
+</div></div>
+<div class="chrome"><i id="prog"></i></div><div class="count" id="count"></div>
+<div class="notes-inline" id="notes-inline"></div>
+<div class="start-hint" id="hint">→ next · F fullscreen · N notes · P clean stage</div>
+
+<script>
+(() => {
+  const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+  const stage = $('#stage'), slides = $$('.slide'), row = $('#row');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = -1, scale = 1, timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, reduce ? 0 : ms));
+
+  function fit() {
+    scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${scale})`;
+    placeRow(false);
+  }
+  addEventListener('resize', fit);
+
+  // ── signature row: lands on the slide's anchor ──
+  function rectOf(el) {
+    const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale };
+  }
+  const anchorTargets = {
+    a1: () => { const r = rectOf($('#t1line')); return { x: r.x + r.w + 14, y: r.y + 18, w: 12, h: r.h - 34, rad: 6 }; },
+    a2: () => { const r = rectOf($('#rupee')); return { x: r.x - 8, y: r.y - 4, w: r.w + 16, h: r.h + 8, rad: 10 }; },
+    a3: () => { const r = rectOf($('#pick')); return { x: r.x - 8, y: r.y - 8, w: r.w + 16, h: r.h + 16, rad: 22 }; },
+    a4: () => { const r = rectOf($('#n1')); return { x: r.x - 8, y: r.y - 8, w: r.w + 16, h: r.h + 16, rad: 999 }; },
+    a6: () => { const r = rectOf($$('#s6 .node .c')[2]); return { x: r.x + r.w / 2 - 60, y: r.y + r.h + 150, w: 120, h: 14, rad: 999 }; },
+    a7: () => { const a = rectOf($('#m1')), b = rectOf($('#s7 .match .c2')); return { x: a.x - 12, y: a.y - 12, w: b.x + b.w - a.x + 24, h: a.h + 24, rad: 18 }; },
+    a8: () => { const r = rectOf($('#commit')); return { x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12, rad: 14 }; },
+    a9: () => { const r = rectOf($('#wb')); return { x: r.x - 10, y: r.y - 10, w: r.w + 20, h: r.h + 20, rad: 22 }; },
+    a10: () => { const r = rectOf($('#upd')); return { x: r.x - 10, y: r.y - 10, w: r.w + 20, h: r.h + 20, rad: 14 }; },
+    a11: () => { const r = rectOf($('#live .dot')); return { x: r.x - 4, y: r.y - 4, w: 18, h: 18, rad: 999 }; },
+    a12: () => { const r = rectOf($('#thanks')); return { x: r.x + r.w + 10, y: r.y + r.h - 56, w: 40, h: 40, rad: 999 }; },
+  };
+  function placeRow(animate = true) {
+    const s = slides[cur]; if (!s) return;
+    const a = $('.anchor', s);
+    if (!a) { row.style.opacity = 0; return; }
+    let t;
+    if (anchorTargets[a.id]) t = anchorTargets[a.id]();
+    else { t = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight, rad: parseFloat(a.style.borderRadius) || 16 }; }
+    if (!animate) row.style.transition = 'none';
+    row.className = a.dataset.row;
+    Object.assign(row.style, { left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px', borderRadius: t.rad + 'px', opacity: 1 });
+    if (!animate) { void row.offsetWidth; row.style.transition = ''; }
+  }
+
+  // ── per-slide live moments ──
+  const enter = {
+    s1() { startFlow(); },
+    s2() {
+      const lines = ['ShopKart Seller Hub — Orders, March 2026', '', 'Order ID,Order Date,Customer Name,Mobile No,Amount',
+        'OD-1001,03/04/2026,Ananya Reddy,+91 98765 43210,<mark data-k="1" id="rupee">"₹1,23,456.00"</mark>',
+        'OD-1009,04/03/2026,Kavya Singh,<mark data-k="2">9.87654E+09</mark>,"₹1,798.00"',
+        'OD-1015,05/03/2026,Rohan Verma,98123-45678,₹899.00', '<span data-dup>OD-1015,05/03/2026,Rohan Verma,98123-45678,₹899.00</span>',
+        ',,,<mark data-k="6">Grand Total</mark>,"₹1,26,153.00"'];
+      $('#csv').innerHTML = lines.map((l, i) => `<span class="ln"><span class="no">${i + 1}</span>${l || ' '}</span>`).join('');
+      const marks = { 0: () => $('#csv .ln:nth-child(1)'), 3: () => $('#csv .ln:nth-child(4)'), 4: () => $('#csv .ln:nth-child(3)'), 5: () => $('#csv .ln:nth-child(7)') };
+      $$('#issues li').forEach((li) => li.classList.remove('lit'));
+      $$('#issues li').forEach((li, i) => later(() => {
+        li.classList.add('lit');
+        const m = $(`#csv mark[data-k="${i}"]`); if (m) m.classList.add('hot');
+        if (marks[i]) { const el = marks[i](); el.style.background = 'rgba(238,96,24,.08)'; el.style.color = '#ff8a52'; }
+      }, 900 + i * 650));
+    },
+    s3() { $('#s3').classList.remove('dim'); later(() => $('#s3').classList.add('dim'), 1400); },
+    s10() { $$('#s10 [data-to]').forEach((b) => count(b, +b.dataset.to, 1100, 900)); },
+    s11() { typeTerm(); },
+  };
+  function count(el, to, ms, delay) {
+    el.textContent = '0';
+    later(() => { const t0 = performance.now(); const tick = (n) => { const k = Math.max(0, Math.min(1, (n - t0) / ms)); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, delay);
+  }
+  function typeTerm() {
+    const out = $('#term'); out.innerHTML = '';
+    const lines = [['$ pytest -q', ''], ['.........                                 [100%]', ''], ['9 passed in 1.15s', 'ok'], ['', ''], ['$ SET GLOBAL sql_require_primary_key=ON', ''], ['9 passed — Aiven rule on', 'ok'], ['', ''], ['$ curl /healthz', ''], ['{"status":"ok","database":true}', 'ok']];
+    lines.forEach(([t, c], i) => later(() => { const s = document.createElement('div'); if (c) s.className = c; s.textContent = t || ' '; out.appendChild(s); }, 500 + i * 330));
+  }
+
+  function go(n, push = true) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur) return;
+    timers.forEach(clearTimeout); timers = [];
+    slides.forEach((s, i) => s.classList.toggle('on', i === n));
+    cur = n;
+    if (n !== 0) stopFlow();
+    enter[slides[n].id]?.();
+    requestAnimationFrame(() => requestAnimationFrame(() => placeRow(true)));
+    [650, 1500, 2600].forEach((ms) => later(() => placeRow(true), ms));   // re-measure once the builds settle
+    $('#prog').style.width = ((n + 1) / slides.length * 100) + '%';
+    $('#count').textContent = `${String(n + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    $('#notes-inline').innerHTML = `<b>${n + 1}. ${slides[n].dataset.title}</b> — ${slides[n].dataset.notes}`;
+    if (push) history.replaceState(null, '', '#' + (n + 1));
+    syncNotes();
+    $('#hint').style.opacity = n ? 0 : 1;
+  }
+
+  // ── keys, clicker, touch ──
+  addEventListener('keydown', (e) => key(e));
+  function key(e) {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (e.key === 'N' && e.shiftKey) document.body.classList.toggle('show-notes');
+    else if (e.key === 'n') openNotes();
+    else if (e.key === 'p' || e.key === 'P') document.body.classList.toggle('hide-chrome');
+    else if (/^[1-9]$/.test(e.key)) go(+e.key - 1);
+    else if (e.key === '0') go(9);
+  }
+  addEventListener('click', (e) => { if (e.button === 0 && !e.target.closest('a')) go(cur + 1); });
+  let tx = null; addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (e) => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+
+  // ── presenter notes window (timer + next slide) ──
+  let nw = null, t0 = null;
+  function openNotes() {
+    nw = window.open('', 'inlet-notes', 'width=760,height=560');
+    if (!nw) { document.body.classList.add('show-notes'); return; }
+    nw.document.title = 'Inlet — presenter notes';
+    nw.document.body.innerHTML = `<style>body{margin:0;background:#101010;color:#eeeeee;font:400 20px/1.55 Geist,Inter,system-ui,sans-serif;padding:28px}
+      .top{display:flex;justify-content:space-between;font:500 15px/1 ui-monospace,Menlo,monospace;color:#8a8380;margin-bottom:18px}
+      #t{color:#a0ca92;font-size:28px} h1{font:400 34px/1.15 Geist,sans-serif;margin:0 0 14px;letter-spacing:-.02em} b{font-weight:500}
+      #nx{margin-top:22px;padding-top:14px;border-top:1px solid #3d3a39;color:#8a8380;font-size:17px}</style>
+      <div class="top"><span id="c"></span><span id="t">00:00</span></div><h1 id="h"></h1><div id="b"></div><div id="nx"></div>`;
+    nw.addEventListener('keydown', key);
+    t0 = t0 || Date.now();
+    setInterval(() => { if (nw && !nw.closed) { const s = Math.floor((Date.now() - t0) / 1000); nw.document.getElementById('t').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); } }, 1000);
+    syncNotes();
+  }
+  function syncNotes() {
+    if (!nw || nw.closed) return;
+    const s = slides[cur], nx = slides[cur + 1];
+    nw.document.getElementById('c').textContent = `${cur + 1} / ${slides.length}`;
+    nw.document.getElementById('h').textContent = s.dataset.title;
+    nw.document.getElementById('b').innerHTML = s.dataset.notes;
+    nw.document.getElementById('nx').textContent = nx ? 'Next → ' + nx.dataset.title : 'Last slide';
+  }
+
+  // ── slide 1: the pipeline, in 3D (same renderer idea as the website hero) ──
+  const cv = $('#flow'), cx = cv.getContext('2d');
+  const W = 1920, H = 560; cv.width = W * 2; cv.height = H * 2; cx.setTransform(2, 0, 0, 2, 0, 0);
+  const S = 1.15, F = 150, yaw = -18 * Math.PI / 180, pitch = 10 * Math.PI / 180;
+  function project(x, y, z) {
+    y -= 20; const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const X = x * cy - z * sy; let Z = x * sy + z * cy; const Y = y * cp - Z * sp; Z = y * sp + Z * cp;
+    const k = 1000 / Math.max(120, 1000 + Z); return [W / 2 + X * k * S, H / 2 + Y * k * S, k, Z];
+  }
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const parts = Array.from({ length: 300 }, (_, i) => ({ off: i / 300, a: rnd() * 6.28, b: rnd() * 6.28, r: 60 + rnd() * 110, sv: (rnd() - .5) * 5, lane: i % 7, col: (i / 7 | 0) % 4, bad: rnd() < .07, w: 12 + rnd() * 9 }));
+  const ss = (t) => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  function P(p, t0) {
+    const t = (t0 * .04 + p.off) % 1, ly = (p.lane - 3) * 22, lz = (p.col - 1.5) * 32, cy = Math.sin(p.a + t0 * .6) * p.r * .7, cz = Math.cos(p.b + t0 * .5) * p.r;
+    if (t < .42) { const k = t / .42; return [lerp(-640, -150, k), cy, cz, p.sv * t0 + p.a, 0, Math.min(1, k * 4)]; }
+    if (t < .52) { const k = ss((t - .42) / .1); return [lerp(-150, 0, k), lerp(cy, ly, k), lerp(cz, lz, k), (p.sv * t0 + p.a) * (1 - k), k, 1]; }
+    if (p.bad) { const k = Math.min(1, (t - .52) / .14); return [lerp(0, 30, k), lerp(ly, F - 8, ss(k)), lz * (1 - k), k * .5, -1, 1 - cl((t - .62) / .06, 0, 1)]; }
+    if (t < .86) { const k = (t - .52) / .34; return [lerp(0, 380, k), ly, lz, 0, 1, 1]; }
+    const k = ss((t - .86) / .14), an = p.a + k * 3; return [lerp(380, 470 + Math.cos(an) * 56 * (1 - k * .3), k), lerp(ly, 70 - k * 20, k), lerp(lz, Math.sin(an) * 56, k), 0, 1, 1 - k];
+  }
+  let raf = 0, clock = 0, last = 0;
+  function draw(t) {
+    cx.clearRect(0, 0, W, H);
+    const items = [];
+    const ring = (x0, y0, rad, axis, n, sp, rgb, sz, spec) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t * sp; const p = axis === 'x' ? [x0, y0 + Math.cos(a) * rad, Math.sin(a) * rad] : [x0 + Math.cos(a) * rad, y0, Math.sin(a) * rad]; const [sx, sy, k, Z] = project(...p); const sh = spec ? .55 + .45 * Math.max(0, -Math.cos(a + .9)) : 1; items.push([Z, 0, sx, sy, sz * k * S, rgb, cl(.7 - Z / 520, .15, 1) * sh, p]); } };
+    for (let j = 0; j < 8; j++) ring(470, 110 - j * 26, 76, 'y', 44, j % 2 ? .25 : -.25, j / 8 < (t * .04) % 1 + .15 ? '160,202,146' : '238,234,229', j === 7 ? 1.6 : 1.1, false);
+    ring(0, 0, 132, 'x', 96, .25, '238,234,229', 1.7, true); ring(0, 0, 114, 'x', 64, -.33, '184,179,176', 1, true);
+    for (const p of parts) { const q = P(p, t); if (q[5] <= .01) continue; const [sx, sy, k, Z] = project(q[0], q[1], q[2]); items.push([Z, 1, sx, sy, k, q, p]); }
+    items.sort((a, b) => b[0] - a[0]);
+    for (const it of items) {     // floor reflections first
+      const p3 = it[1] === 0 ? it[7] : [it[5][0], it[5][1], it[5][2]]; if (p3[1] >= F) continue;
+      const f = .14 * cl(1 - (F - p3[1]) / 280, 0, 1); if (f < .01) continue;
+      const [rx, ry, rk] = project(p3[0], 2 * F - p3[1], p3[2]);
+      cx.fillStyle = it[1] === 0 ? `rgba(${it[5]},${(it[6] * f).toFixed(3)})` : `rgba(238,234,229,${(f * .6).toFixed(3)})`;
+      if (it[1] === 0) { cx.beginPath(); cx.arc(rx, ry, it[4] * .9, 0, 6.283); cx.fill(); } else { const w = it[6].w * rk * S, h = 7 * rk * S; cx.fillRect(rx - w / 2, ry - h / 2, w, h); }
+    }
+    cx.strokeStyle = 'rgba(238,96,24,.5)'; cx.setLineDash([3, 4]); cx.beginPath();
+    [[-40, F, -40], [100, F, -40], [100, F, 40], [-40, F, 40], [-40, F, -40]].forEach(([x, y, z], i) => { const [sx, sy] = project(x, y, z); i ? cx.lineTo(sx, sy) : cx.moveTo(sx, sy); }); cx.stroke(); cx.setLineDash([]);
+    for (const it of items) {
+      if (it[1] === 0) { cx.globalCompositeOperation = 'source-over'; cx.fillStyle = `rgba(${it[5]},${it[6].toFixed(2)})`; cx.beginPath(); cx.arc(it[2], it[3], it[4] + .4, 0, 6.283); cx.fill(); continue; }
+      const [, , sx, sy, k, q, p] = it, w = p.w * k * S, h = 7 * k * S;
+      cx.save(); cx.translate(sx, sy); cx.rotate(q[3]);
+      if (q[4] === -1) { cx.globalCompositeOperation = 'source-over'; cx.fillStyle = `rgba(238,96,24,${.95 * q[5]})`; }
+      else if (q[4] > .5) { cx.globalCompositeOperation = 'lighter'; cx.fillStyle = `rgba(238,240,236,${.6 * q[5]})`; }
+      else { cx.globalCompositeOperation = 'source-over'; cx.fillStyle = p.bad ? `rgba(238,96,24,${.8 * q[5]})` : `rgba(184,179,176,${(.3 + .35 * k) * q[5]})`; }
+      cx.beginPath(); cx.roundRect ? cx.roundRect(-w / 2, -h / 2, w, h, Math.min(h / 2, 2.5 * k)) : cx.rect(-w / 2, -h / 2, w, h); cx.fill(); cx.restore();
+    }
+    cx.globalCompositeOperation = 'source-over';
+  }
+  function loop(n) { const dt = Math.min(.05, (n - last) / 1000 || .016); last = n; clock += dt; draw(clock); raf = requestAnimationFrame(loop); }
+  function startFlow() { if (reduce) { draw(6); return; } cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); }
+  function stopFlow() { cancelAnimationFrame(raf); }
+
+  document.fonts.ready.then(() => { fit(); go(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1), false); });
+  addEventListener('hashchange', () => go(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1), false));
+})();
+</script>
+</body>
+</html>

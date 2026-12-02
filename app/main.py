@@ -67,7 +67,7 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-    "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; "
+    "Content-Security-Policy": ("default-src 'self'; img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; "
                                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; "
                                 "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"),
 }
@@ -485,6 +485,15 @@ def sample_download(name: str):
     if not re.fullmatch(r"[a-z0-9_]+\.csv", name) or not (SAMPLES_DIR / name).exists():
         return Response("Not found", status_code=404)
     return FileResponse(SAMPLES_DIR / name, filename=name, media_type="text/csv")
+
+
+@app.get("/deck")
+def deck():
+    """The presentation (one offline HTML file), served from the site as well."""
+    path = BASE_DIR / "deck" / "Inlet_Deck.html"
+    if not path.exists():
+        raise HTTPException(404, "The deck hasn't been built yet.")
+    return FileResponse(path, media_type="text/html")
 
 
 @app.get("/guide")

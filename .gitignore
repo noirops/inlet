@@ -7,3 +7,4 @@ data/
 .claude/
 .DS_Store
 deck/_build/
+_profile/
