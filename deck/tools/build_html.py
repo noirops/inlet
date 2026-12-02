@@ -29,8 +29,7 @@ def jpeg(name, width=1600):
 
 
 html = (ROOT / "src" / "deck.html").read_text()
-html = html.replace("{{FONT:geist}}", data_uri(ROOT / "assets/fonts/geist-latin-wght-normal.woff2", "font/woff2"))
-html = html.replace("{{FONT:geistmono}}", data_uri(ROOT / "assets/fonts/geist-mono-latin-wght-normal.woff2", "font/woff2"))
+html = html.replace("{{FONT:manrope}}", data_uri(ROOT / "assets/fonts/manrope-latin-wght.woff2", "font/woff2"))
 html = html.replace("{{STAGES}}", "".join(
     f'<div class="node" style="--k:{i}"><div class="c">{n}</div><b>{t}</b><span>{d}</span></div>' for i, (n, t, d) in enumerate(STAGES)))
 html = html.replace("{{LIVE_URL}}", LIVE)

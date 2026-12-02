@@ -3,11 +3,14 @@
 ## What's here
 - `Inlet_Deck.html` — the presentation website: one file, works offline, fonts and screenshots built in. **Present from this one.**
 - `Inlet_Deck.pptx` — the same 12 slides for PowerPoint / Keynote (Morph transitions, self-building slides, speaker notes). Use it for submission or as a backup.
-- `Fonts/` — Geist and Geist Mono. Already installed on Arpit's Mac. On any other computer, install all four files (double-click → Install) **before** opening the .pptx. The HTML deck doesn't need them.
+- `Fonts/` — Manrope (Regular, Medium, SemiBold, Bold). Already installed on Arpit's Mac. On any other computer, install all four files (double-click → Install) **before** opening the .pptx. The HTML deck doesn't need them — the font is built into it.
 - The same deck is also online at **https://inlet-pdm0.onrender.com/deck** (the app itself: https://inlet-pdm0.onrender.com).
 
+## The look
+White pages, Manrope, black headlines, dark rounded cards with lime numbers, one blue accent — a clean, minimal pitch-deck style.
+
 ## The idea
-One green **row** is the clean data. It starts as the cursor on the title, becomes the messy ₹ cell, the project we picked, the engine, the column match, the COMMIT, the live badge, and ends as the full stop after "Thank you". Everything else builds by itself — one click per slide.
+One blue **row** is the clean data (lime when it sits on a dark card). It starts as the cursor on the title, becomes the messy ₹ cell, the project we picked, the engine, the column match, the COMMIT, the live badge, and ends as the full stop after "Thank you". Everything else builds by itself — one click per slide.
 
 ## HTML deck — keys
 - **→ / Space / PageDown / clicker** next · **← / PageUp** back · **Home / End** first / last · **1–9, 0** jump to a slide
@@ -42,7 +45,7 @@ The full script for each slide is in the speaker notes (N in the HTML deck, Pres
 
 ## Before class (5 minutes)
 1. Open `Inlet_Deck.html` on the classroom computer, press F, click through slides 1–3.
-2. If using the .pptx there, install the fonts first, then check slide 1 shows a clean sans-serif (not Times).
+2. If using the .pptx there, install the four Manrope fonts first, then check slide 1 shows a clean sans-serif (not Times or Arial).
 3. Keep both files on a USB stick.
 
 ## Rebuilding

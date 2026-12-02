@@ -1,3 +1,3 @@
-Geist and Geist Mono are by Vercel, released under the SIL Open Font License 1.1.
-https://github.com/vercel/geist-font · https://openfontlicense.org
+Manrope is by Mikhail Sharanda and the Manrope Project Authors, released under the SIL Open Font License 1.1.
+https://github.com/sharanda/manrope · https://openfontlicense.org
 Bundled here only so the presentation renders correctly on the classroom computer.
