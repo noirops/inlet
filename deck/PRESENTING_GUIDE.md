@@ -4,7 +4,7 @@
 - `Inlet_Deck.html` — the presentation website: one file, works offline, fonts and screenshots built in. **Present from this one.**
 - `Inlet_Deck.pptx` — the same 12 slides for PowerPoint / Keynote (Morph transitions, self-building slides, speaker notes). Use it for submission or as a backup.
 - `Fonts/` — Geist and Geist Mono. Already installed on Arpit's Mac. On any other computer, install all four files (double-click → Install) **before** opening the .pptx. The HTML deck doesn't need them.
-- The same deck is also online at `<your-render-url>/deck`.
+- The same deck is also online at **https://inlet-pdm0.onrender.com/deck** (the app itself: https://inlet-pdm0.onrender.com).
 
 ## The idea
 One green **row** is the clean data. It starts as the cursor on the title, becomes the messy ₹ cell, the project we picked, the engine, the column match, the COMMIT, the live badge, and ends as the full stop after "Thank you". Everything else builds by itself — one click per slide.
@@ -47,7 +47,7 @@ The full script for each slide is in the speaker notes (N in the HTML deck, Pres
 
 ## Rebuilding
 ```bash
-.venv/bin/python deck/tools/build_html.py <render-url>
-.venv/bin/python deck/tools/build_pptx.py <render-url>
+.venv/bin/python deck/tools/build_html.py inlet-pdm0.onrender.com
+.venv/bin/python deck/tools/build_pptx.py inlet-pdm0.onrender.com
 ```
 Screenshots come from a separate demo database (`deck/tools/story.py`), so real data is never touched.

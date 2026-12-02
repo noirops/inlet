@@ -174,7 +174,17 @@ def asset_version() -> int:
     return max(int(f.stat().st_mtime) for f in (BASE_DIR / "app" / "static").iterdir())
 
 
-templates.env.globals.update(team=TEAM, type_labels=pf.TYPE_LABELS, db_host=f"{MYSQL['host']}:{MYSQL['port']}", v=asset_version)
+def db_label() -> str:
+    """Short label for the sidebar. Locally it shows host:port; in production it never shows the
+    database hostname, only where it runs and that the link is encrypted."""
+    host = MYSQL.get("host") or ""
+    if not IS_PROD:
+        return f"{host}:{MYSQL['port']}"
+    where = "Aiven" if host.endswith(".aivencloud.com") else "Cloud"
+    return f"{where} · TLS" if MYSQL.get("ssl") else where
+
+
+templates.env.globals.update(team=TEAM, type_labels=pf.TYPE_LABELS, db_host=db_label(), v=asset_version)
 
 
 def render(request: Request, name: str, status_code: int = 200, **ctx):

@@ -2,6 +2,7 @@
 
 **Team:** Arpit Singh & Shubh Srivastava · BCA (AI & ML), Lovely Professional University · 2026
 **Stack:** Python 3.12 · MySQL 8.4 · FastAPI + Jinja2 · PyMySQL (hand-written SQL, no ORM)
+**Live:** https://inlet-pdm0.onrender.com · slides at [/deck](https://inlet-pdm0.onrender.com/deck)
 
 > Set up a data feed once. Every file after that is checked, cleaned, loaded without duplicates — and can be undone.
 
