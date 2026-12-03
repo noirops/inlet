@@ -533,6 +533,16 @@ def presentation():
     return FileResponse(path, media_type="text/html")
 
 
+@app.get("/presentation.pptx")
+def presentation_pptx():
+    """The same class presentation as a PowerPoint file, for download."""
+    path = BASE_DIR / "deck6" / "CSV_to_MySQL_ETL_Pipeline6.pptx"
+    if not path.exists():
+        raise HTTPException(404, "The PowerPoint file isn't available.")
+    return FileResponse(path, filename="CSV_to_MySQL_ETL_Pipeline.pptx",
+                        media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation")
+
+
 @app.get("/deck")
 def deck():
     """The presentation (one offline HTML file), served from the site as well."""
