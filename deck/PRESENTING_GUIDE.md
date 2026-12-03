@@ -1,4 +1,4 @@
-# Presenting guide — Inlet (Arpit Singh & Shubh Srivastava)
+# Presenting guide — Inlet (Arpit Singh, Aryan Sharma & Amiya Kumar)
 
 ## What's here
 - `Inlet_Deck.html` — the presentation website: one file, works offline, fonts and screenshots built in. **Present from this one.**
@@ -21,22 +21,23 @@ One blue **row** is the clean data (lime when it sits on a dark card). It starts
 |---|---|---|
 | 1 | Messy files in. Clean MySQL out. | Arpit |
 | 2 | The problem | Arpit |
-| 3 | Why we chose it | Shubh |
+| 3 | Why we chose it | Aryan |
 | 4 | The idea — three steps | Arpit |
-| 5 | Architecture | Shubh |
-| 6 | Seven stages | Shubh |
+| 5 | Architecture | Aryan |
+| 6 | Seven stages | Aryan |
 | 7 | Type detection & column matching | Arpit |
-| 8 | Never twice, always reversible | Shubh |
+| 8 | Never twice, always reversible | Amiya |
 | 9 | Interface | Arpit |
 | 10 | Real results (+ live demo if time) | Arpit |
-| 11 | Tested, deployed, live | Shubh |
-| 12 | What's next → Thank you | Shubh, then Arpit |
+| 11 | Tested, deployed, live | Amiya |
+| 12 | What's next → Thank you | Amiya, then Arpit |
 
 The full script for each slide is in the speaker notes (N in the HTML deck, Presenter View in PowerPoint).
 
 **Areas each of you owns for questions**
 - **Arpit** — home page, 3D hero, live-demo workbench, app interface and design tokens, interactive guides (tour, inspector), type detection (`profile.py`) and column matching (`contract.py`).
-- **Shubh** — file reading (`extract.py`), cleaning rules (`clean.py`), MySQL schema and SQL (`schema.sql`, `sqlgen.py`), the transactional load, undo and quarantine (`runner.py`), inbox automation (`watcher.py`), tests and deployment (Render + Aiven).
+- **Aryan** — file reading (`extract.py`), cleaning rules (`clean.py`), MySQL schema and SQL (`schema.sql`, `sqlgen.py`), the seven stages and the architecture.
+- **Amiya** — the transactional load, undo and quarantine (`runner.py`), inbox automation (`watcher.py`), tests and deployment (Render + Aiven).
 
 ## Live demo (if there's time after slide 10)
 1. Open the live site a minute early — Render's free plan sleeps after 15 minutes and takes ~50 s to wake.

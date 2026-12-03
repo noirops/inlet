@@ -97,7 +97,8 @@ async def harden(request: Request, call_next):
     return response
 templates = Jinja2Templates(directory=BASE_DIR / "app" / "templates")
 
-TEAM = [{"name": "Arpit Singh", "initials": "AS"}, {"name": "Shubh Srivastava", "initials": "SS"}]
+TEAM = [{"name": "Arpit Singh", "initials": "AS"}, {"name": "Aryan Sharma", "initials": "AS"},
+        {"name": "Amiya Kumar", "initials": "AK"}]
 SAMPLES = [
     {"file": "orders_week1.csv", "domain": "E-commerce", "code": "EC", "title": "Orders — week 1",
      "story": "Start here.", "tags": ["title rows", "₹ amounts", "broken phone", "a repeat"]},

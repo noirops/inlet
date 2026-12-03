@@ -57,7 +57,7 @@
       </div>
       <div class="team">
         <div class="avatar-stack" aria-hidden="true">{% for m in team %}<span class="avatar">{{ m.initials }}</span>{% endfor %}</div>
-        <small>{{ team[0].name }}<br>{{ team[1].name }}</small>
+        <small>{% for m in team %}{{ m.name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</small>
       </div>
     </div>
   </aside>

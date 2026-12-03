@@ -278,9 +278,9 @@ h2 span { display: block; }
 <div id="deck"><div id="stage">
 
 <!-- 1 · TITLE -->
-<section class="slide" id="s1" data-title="Inlet" data-notes="<b>Arpit</b> — Good morning. We're Arpit and Shubh, and this is Inlet: our CSV to MySQL automated ETL pipeline. In one line: messy files go in, clean MySQL comes out — and after you teach it once, every file after that loads itself. The animation below is the whole product: messy cells on the left, Inlet in the middle, clean rows stacking into the database on the right, and the few bad rows dropping into a 'set aside' tray instead of breaking the load.">
+<section class="slide" id="s1" data-title="Inlet" data-notes="<b>Arpit</b> — Good morning. We're Arpit, Aryan and Amiya, and this is Inlet: our CSV to MySQL automated ETL pipeline. In one line: messy files go in, clean MySQL comes out — and after you teach it once, every file after that loads itself. The animation below is the whole product: messy cells on the left, Inlet in the middle, clean rows stacking into the database on the right, and the few bad rows dropping into a 'set aside' tray instead of breaking the load.">
   <div class="eyebrow" data-b="rise">BCA (AI &amp; ML) · LPU · 2026</div>
-  <div class="team" data-b="rise" style="--d:500">Arpit Singh<em>interface · algorithms</em><br>Shubh Srivastava<em>engine · deployment</em></div>
+  <div class="team" data-b="rise" style="--d:500">Arpit Singh<em>interface · algorithms</em><br>Aryan Sharma<em>engine · SQL</em><br>Amiya Kumar<em>reliability · deployment</em></div>
   <h1 data-b="blur" style="--d:150"><span>Messy files in.</span><span><span id="t1line">Clean MySQL out.</span></span></h1>
   <div class="sub" data-b="rise" style="--d:400">CSV to MySQL Automated ETL Pipeline · Python · SQL · MySQL</div>
   <div class="card stagecard" data-b="rise" style="--d:600"><canvas id="flow"></canvas>
@@ -308,7 +308,7 @@ h2 span { display: block; }
 </section>
 
 <!-- 3 · WHY THIS -->
-<section class="slide" id="s3" data-title="Why this project" data-notes="<b>Shubh</b> — We had six titles to choose from. Notice something: five of them are a dataset — students, attendance, sales, weather, patients. Only one is an engine: the CSV to MySQL pipeline. If we pick a dataset, we're locked into one domain. If we build the engine, the other titles become demo data. So that's what we did — the same engine loads student marks, biometric attendance and e-commerce orders, with no code changes, just different rules.">
+<section class="slide" id="s3" data-title="Why this project" data-notes="<b>Aryan</b> — We had six titles to choose from. Notice something: five of them are a dataset — students, attendance, sales, weather, patients. Only one is an engine: the CSV to MySQL pipeline. If we pick a dataset, we're locked into one domain. If we build the engine, the other titles become demo data. So that's what we did — the same engine loads student marks, biometric attendance and e-commerce orders, with no code changes, just different rules.">
   <div class="eyebrow" data-b="rise">Why we chose it</div>
   <h2 data-b="rise" style="--d:100"><span>Five titles were datasets.</span><span>One was an engine.</span></h2>
   <div class="titles">
@@ -339,7 +339,7 @@ h2 span { display: block; }
 </section>
 
 <!-- 5 · ARCHITECTURE -->
-<section class="slide" id="s5" data-title="Architecture" data-notes="<b>Shubh</b> — Here's the architecture. One Python process: FastAPI serves both the home page and the app. All the real work is in our engine — extract, match, transform, validate, load — plain Python modules with hand-written SQL, no ORM. MySQL holds two databases: inlet_meta for Inlet's own state — pipelines, versioned rules, runs and set-aside rows — and inlet_data, one clean table per pipeline plus a history table for undo. A background thread watches each pipeline's inbox folder; that's the 'automated' part. In production the app runs on Render and MySQL on Aiven, over TLS.">
+<section class="slide" id="s5" data-title="Architecture" data-notes="<b>Aryan</b> — Here's the architecture. One Python process: FastAPI serves both the home page and the app. All the real work is in our engine — extract, match, transform, validate, load — plain Python modules with hand-written SQL, no ORM. MySQL holds two databases: inlet_meta for Inlet's own state — pipelines, versioned rules, runs and set-aside rows — and inlet_data, one clean table per pipeline plus a history table for undo. A background thread watches each pipeline's inbox folder; that's the 'automated' part. In production the app runs on Render and MySQL on Aiven, over TLS.">
   <div class="eyebrow" data-b="rise">Architecture</div>
   <h2 data-b="rise" style="--d:100"><span>One Python process.</span><span>Two MySQL databases.</span></h2>
   <svg viewBox="0 0 1680 600" data-b="fade" style="--d:300">
@@ -363,7 +363,7 @@ h2 span { display: block; }
 </section>
 
 <!-- 6 · SEVEN STAGES -->
-<section class="slide" id="s6" data-title="Seven stages" data-notes="<b>Shubh</b> — Every file goes through the same seven stages. Extract finds the real header and drops titles and totals, and handles encodings like Windows-1252. Match pairs the file's columns with the pipeline, even if they were renamed. Transform cleans values by type — watch the rupee amount become a plain decimal and the Indian date become an ISO date. Validate sets aside bad rows with a reason. Stage bulk-inserts into a temporary table, Merge writes everything in one transaction, and Record logs the run: counts, a fingerprint of the file, and the exact SQL.">
+<section class="slide" id="s6" data-title="Seven stages" data-notes="<b>Aryan</b> — Every file goes through the same seven stages. Extract finds the real header and drops titles and totals, and handles encodings like Windows-1252. Match pairs the file's columns with the pipeline, even if they were renamed. Transform cleans values by type — watch the rupee amount become a plain decimal and the Indian date become an ISO date. Validate sets aside bad rows with a reason. Stage bulk-inserts into a temporary table, Merge writes everything in one transaction, and Record logs the run: counts, a fingerprint of the file, and the exact SQL.">
   <div class="eyebrow" data-b="rise">How a file flows</div>
   <h2 data-b="rise" style="--d:100"><span>Seven stages.</span><span>Every file, every time.</span></h2>
   <div class="track" data-b="fade" style="--d:300">
@@ -408,7 +408,7 @@ h2 span { display: block; }
 </section>
 
 <!-- 8 · NEVER TWICE -->
-<section class="slide" id="s8" data-title="Never twice, always reversible" data-notes="<b>Shubh</b> — Three guarantees. First, never twice: every row gets a SHA-256 fingerprint of its key, stored in a UNIQUE column, so loading the same data again changes nothing — we proved it by loading week one twice: zero new rows, 58 unchanged. Second, all or nothing: the merge is one transaction — staging table, copy the old versions to a history table, update what changed, insert what's new, commit. If anything fails, nothing changes. Third, reversible: because old versions are kept, undo restores them. Undoing week three removed exactly its 25 rows.">
+<section class="slide" id="s8" data-title="Never twice, always reversible" data-notes="<b>Amiya</b> — Three guarantees. First, never twice: every row gets a SHA-256 fingerprint of its key, stored in a UNIQUE column, so loading the same data again changes nothing — we proved it by loading week one twice: zero new rows, 58 unchanged. Second, all or nothing: the merge is one transaction — staging table, copy the old versions to a history table, update what changed, insert what's new, commit. If anything fails, nothing changes. Third, reversible: because old versions are kept, undo restores them. Undoing week three removed exactly its 25 rows.">
   <div class="eyebrow" data-b="rise">Reliability</div>
   <h2 data-b="rise" style="--d:100"><span>Never twice.</span><span>Always reversible.</span></h2>
   <div class="three">
@@ -468,7 +468,7 @@ h2 span { display: block; }
 </section>
 
 <!-- 11 · PRODUCTION -->
-<section class="slide" id="s11" data-title="Tested & live" data-notes="<b>Shubh</b> — It's tested and it's live. Nine automated tests cover the cleaning rules and the full three-week story against real MySQL — and they pass with Aiven's 'every table needs a primary key' rule switched on. For production we added TLS to the database, security headers, a rate limit on the public demo, a health check that Render uses, proper 404 and 500 pages, and cache-safe versioned assets. The code is on GitHub, the app runs on Render, and MySQL runs on Aiven.">
+<section class="slide" id="s11" data-title="Tested & live" data-notes="<b>Amiya</b> — It's tested and it's live. Nine automated tests cover the cleaning rules and the full three-week story against real MySQL — and they pass with Aiven's 'every table needs a primary key' rule switched on. For production we added TLS to the database, security headers, a rate limit on the public demo, a health check that Render uses, proper 404 and 500 pages, and cache-safe versioned assets. The code is on GitHub, the app runs on Render, and MySQL runs on Aiven.">
   <div class="eyebrow" data-b="rise">Production</div>
   <h2 data-b="rise" style="--d:100"><span>Tested. Deployed. Live.</span></h2>
   <div class="prod">
@@ -489,8 +489,8 @@ h2 span { display: block; }
 </section>
 
 <!-- 12 · THANK YOU -->
-<section class="slide" id="s12" data-title="Thank you" data-notes="<b>Shubh</b> — What's next: Excel and Google Sheets as sources; AI-assisted matching trained on the aliases users confirm — real training data the product already collects; and asking your data questions in plain English. <b>Arpit</b> — Thank you. We'd love to show it live, and we're happy to take questions.">
-  <div class="eyebrow" data-b="rise">Arpit Singh · Shubh Srivastava</div>
+<section class="slide" id="s12" data-title="Thank you" data-notes="<b>Amiya</b> — What's next: Excel and Google Sheets as sources; AI-assisted matching trained on the aliases users confirm — real training data the product already collects; and asking your data questions in plain English. <b>Arpit</b> — Thank you. We'd love to show it live, and we're happy to take questions.">
+  <div class="eyebrow" data-b="rise">Arpit Singh · Aryan Sharma · Amiya Kumar</div>
   <div class="next" data-b="rise" style="--d:600"><h3>What's next</h3><ul>
     <li><em>01</em>Excel &amp; Google Sheets as sources</li><li><em>02</em>AI matching, trained on confirmed aliases</li><li><em>03</em>Ask your data in plain English</li></ul></div>
   <h1 data-b="blur" style="--d:150"><span id="thanks">Thank you</span></h1>

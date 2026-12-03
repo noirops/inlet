@@ -406,7 +406,7 @@ def build():
     # 1 · title ---------------------------------------------------------------
     s = D.slide(NOTES["s1"])
     s.eyebrow("BCA (AI & ML) · LPU · 2026")
-    for i, (nm, role) in enumerate([("Arpit Singh", "interface · algorithms"), ("Shubh Srivastava", "engine · deployment")]):
+    for i, (nm, role) in enumerate([("Arpit Singh", "interface · algorithms"), ("Aryan Sharma", "engine · SQL"), ("Amiya Kumar", "reliability · deployment")]):
         t = s.line(1800, 150 + i * 33.25, 33.25, [(nm, T["ink"], 600), ("  " + role, T["ink3"], 500)], 19, align="r", w=520)
         s.b.add(t, "fade", dur=600, trigger="with" if i else "after")
     h1 = s.line(120, 191, 129.36, "Messy files in.", 132, 600, T["ink"], track=-.048, wsp=.09)
@@ -763,7 +763,7 @@ def build():
 
     # 12 · thanks -------------------------------------------------------------
     s = D.slide(NOTES["s12"])
-    s.eyebrow("Arpit Singh · Shubh Srivastava")
+    s.eyebrow("Arpit Singh · Aryan Sharma · Amiya Kumar")
     ty = s.line(120, 306, 300.5, "Thank you", 220, 600, T["ink"], track=-.06, wsp=.07)
     q = s.line(120, 589, 52.8, "Questions?", 44, 600, T["ink3"], track=-.03)
     s.b.add(ty, "rise", dur=900).add(q, "fade", dur=600)
