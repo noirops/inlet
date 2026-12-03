@@ -20,7 +20,7 @@ from collections import defaultdict, deque
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -495,6 +495,32 @@ def sample_download(name: str):
     if not re.fullmatch(r"[a-z0-9_]+\.csv", name) or not (SAMPLES_DIR / name).exists():
         return Response("Not found", status_code=404)
     return FileResponse(SAMPLES_DIR / name, filename=name, media_type="text/csv")
+
+
+REEL_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Inlet — launch reel</title>
+<meta name="description" content="Inlet: messy files in, clean MySQL out. The 50-second launch reel.">
+<style>
+  html,body{margin:0;height:100%;background:#0b0b0a;color:#eeeeee;font:500 15px/1.4 Geist,Inter,system-ui,sans-serif}
+  main{min-height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+  .wrap{width:min(1600px,100%)}
+  video{display:block;width:100%;aspect-ratio:1920/804;background:#000;border-radius:14px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:#8a8380}
+  a{color:#eeeeee;text-decoration:none;border:1px solid #3d3a39;border-radius:999px;padding:9px 16px}
+  a:hover{border-color:#8a8380}
+</style></head><body><main><div class="wrap">
+<video controls playsinline preload="metadata" poster="/static/reel/poster.jpg?v={v}">
+  <source src="/static/reel/inlet_reel.mp4?v={v}" type="video/mp4"></video>
+<div class="bar"><span>Inlet · launch reel · 50 s</span><a href="/">Open Inlet →</a></div>
+</div></main></body></html>"""
+
+
+@app.get("/reel")
+def reel():
+    """The 50-second launch reel (promo/inlet-reel), served from the site."""
+    if not (BASE_DIR / "app" / "static" / "reel" / "inlet_reel.mp4").exists():
+        raise HTTPException(404, "The reel hasn't been added yet.")
+    return HTMLResponse(REEL_PAGE.replace("{v}", str(asset_version())))
 
 
 @app.get("/deck")
