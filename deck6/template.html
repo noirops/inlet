@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to MySQL Automated ETL Pipeline</title>
+<style>
+:root { --sans: Arial, "Helvetica Neue", Helvetica, sans-serif; --mono: "Courier New", Courier, monospace;
+  --tx1: #0B0B0F; --tx2: #1D1D1F; --bg2: #F5F5F7; --a1: #0A7AFF; --a2: #6E6E73; --a5: #D2D2D7;
+  --out: cubic-bezier(.16, 1, .3, 1); --soft: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.36, .64, 1); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; font-family: var(--sans); color: var(--tx1);
+  -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; }
+#deck { position: fixed; inset: 0; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; background: #fff;
+  overflow: hidden; transform-origin: center; }
+
+/* the layout backgrounds from the .pptx (unchanged pixels), morphing between hero and body, with a slow drift */
+.bg { position: absolute; inset: 0; transition: opacity 1.2s var(--soft), transform 1.6s var(--soft); will-change: transform, opacity; }
+.bg i { position: absolute; inset: -1.2%; background: center / cover no-repeat; animation: drift 26s ease-in-out infinite alternate; }
+.bg-hero i { background-image: url({{BG_HERO}}); }
+.bg-body i { background-image: url({{BG_BODY}}); animation-duration: 30s; }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-.8%, .5%) scale(1.02); } 100% { transform: translate(.5%, -.4%) scale(1.01); } }
+#stage.k-hero .bg-hero { opacity: 1; transform: none; }
+#stage.k-hero .bg-body { opacity: 0; transform: scale(1.25) translate(-6%, 8%); }
+#stage.k-body .bg-hero { opacity: 0; transform: scale(.72) translate(18%, -22%); }
+#stage.k-body .bg-body { opacity: 1; transform: none; }
+
+/* layout chrome (shared by every slide in the .pptx layouts) */
+.chrome { position: absolute; z-index: 30; display: flex; align-items: center; }
+.brand { left: 108px; top: 50px; height: 58px; font: 700 28px/1 var(--sans); color: var(--tx1); }
+.brand .arr { display: inline-block; font-weight: 700; margin: 0 8px; position: relative; top: 2px; }
+.pill { left: 1584px; top: 50px; width: 137px; height: 58px; border-radius: 29px; background: var(--tx1); color: #fff;
+  justify-content: center; font: 700 26px/1 var(--sans); }
+.next { left: 1742px; top: 50px; width: 72px; height: 58px; border-radius: 29px; background: var(--a1); color: #fff; border: 0;
+  justify-content: center; font: 700 36px/1 var(--sans); cursor: pointer; transition: transform .35s var(--spring), box-shadow .35s; }
+.next:hover { transform: translateX(4px); box-shadow: 0 10px 24px rgba(10, 122, 255, .28); }
+.next span { display: block; transition: transform .45s var(--out); }
+.next.tick span { animation: tick .55s var(--out); }
+@keyframes tick { 0% { transform: translateX(0); } 45% { transform: translateX(10px); opacity: 0; } 46% { transform: translateX(-10px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+
+/* slides */
+.slide { position: absolute; inset: 0; z-index: 10; visibility: hidden; pointer-events: none; }
+.slide.on { visibility: visible; pointer-events: auto; }
+.slide.leaving { visibility: visible; opacity: 0; transition: opacity .42s var(--soft); }
+.tb { position: absolute; display: flex; flex-direction: column; white-space: pre-wrap; }
+.p { line-height: 1.17; }
+.p.code { line-height: 1.133; font-family: var(--mono); font-size: 26px; color: var(--tx2); position: relative; -webkit-text-stroke: .45px currentColor; }
+.card { position: absolute; }
+.rule { position: absolute; height: 1.5px; background: var(--a5); transform-origin: left; }
+.num { position: absolute; left: 1728px; top: 1015px; width: 86px; height: 43px; text-align: right; font: 22px/43px var(--sans); color: var(--a2); }
+.pic { position: absolute; }
+.pic img { display: block; width: 100%; height: 100%; }
+.tbl { position: absolute; border-collapse: collapse; table-layout: fixed; font: 28px/1.17 var(--sans); }
+.tbl td { padding: 7.2px 14.4px; border-bottom: 1.5px solid var(--a5); white-space: pre; overflow: hidden; }
+
+/* ── builds: every element enters on its own beat (delays set in JS from the slide's reading order) ── */
+.slide [data-b="rise"], .slide [data-b="fade"] { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--soft), transform 1s var(--out); }
+.slide [data-b="fade"] { transform: none; }
+.slide [data-b="card"] { opacity: 0; transform: translateY(34px) scale(.965); transition: opacity .7s var(--soft), transform 1.1s var(--spring); }
+.slide [data-b="callout"] { opacity: 0; transform: translateX(34px); transition: opacity .7s var(--soft), transform .9s var(--out), filter .5s; }
+.slide [data-b="rule"] { transform: scaleX(0); transition: transform 1.2s var(--out); }
+.slide [data-b="pic"] { opacity: 0; transform: translateY(30px) scale(.98); transition: opacity .8s var(--soft), transform 1.1s var(--out); }
+.slide.built [data-b] { opacity: 1; transform: none; }
+.slide.built [data-b="rule"] { transform: scaleX(1); }
+/* after the shorthands above, so each element keeps its own place in the build order */
+.slide [data-b] { transition-delay: calc(var(--d, 0) * 1ms); }
+.slide .keep { transition: none !important; opacity: 1 !important; transform: none !important; }
+
+/* titles: words rise out of a mask; the hero title letter by letter */
+.title .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.title .w > b { display: inline-block; font-weight: inherit; transform: translateY(105%); transition: transform 1s var(--out); transition-delay: calc(var(--d, 0) * 1ms); }
+.slide.built .title .w > b { transform: none; }
+.title.morphing .w > b { transform: none !important; transition: none !important; }
+
+/* code: lines type in one by one; the lines a callout explains get a soft highlight */
+.codetext .p.code { opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity .3s, clip-path .55s var(--out); transition-delay: calc(var(--d, 0) * 1ms); }
+.slide.built .codetext .p.code { opacity: 1; clip-path: inset(0 -20px 0 0); }
+.codetext .p.code::before { content: ""; position: absolute; left: -22px; right: -22px; top: 0; bottom: 0; border-radius: 6px;
+  background: rgba(10, 122, 255, .09); opacity: 0; transform: scaleX(.96); transform-origin: left; transition: opacity .45s, transform .6s var(--out); z-index: -1; }
+.codetext .p.code.hl::before { opacity: 1; transform: none; }
+.codetext .p.code.hl { color: var(--tx1); }
+.codetext.focus .p.code:not(.hl) { opacity: .42; }
+.codetext { isolation: isolate; }
+.callout { cursor: default; }
+.callout.lit { filter: none; }
+.slide.built .callout.dim { opacity: .45; }
+.callout .p:first-child span { transition: color .4s; }
+
+/* tables: rows arrive in order; removed rows are struck out; numbers count up */
+.tbl .tr { opacity: 0; transform: translateY(14px); transition: opacity .55s var(--soft), transform .7s var(--out); transition-delay: calc(var(--d, 0) * 1ms); }
+.slide.built .tbl .tr { opacity: 1; transform: none; }
+.tbl .tr.drop td { color: var(--a2) !important; transition: color .5s; }
+.tbl .tr.drop { opacity: .42 !important; transition: opacity .6s .25s; }
+.tbl .tr td { position: relative; }
+.tbl .tr.drop td::after { content: ""; position: absolute; left: 10px; right: 10px; top: 50%; height: 2px; background: var(--a2);
+  transform: scaleX(0); transform-origin: left; animation: strike .5s var(--out) forwards; }
+@keyframes strike { to { transform: scaleX(1); } }
+
+/* live output: a soft band follows the callouts down the real program output */
+.pic .scan { position: absolute; left: 0; right: 0; top: 0; height: 0; border-radius: 10px; background: rgba(10, 122, 255, .10);
+  box-shadow: inset 0 0 0 2px rgba(10, 122, 255, .35); opacity: 0; transition: top .8s var(--out), height .8s var(--out), opacity .5s; }
+
+.hint { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; font: 13px/1 var(--sans); color: var(--a2);
+  background: #fff; border: 1px solid var(--a5); border-radius: 999px; padding: 10px 16px; transition: opacity .8s; }
+.notes { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(255, 255, 255, .97); border-top: 1px solid var(--a5);
+  padding: 16px 26px 22px; font: 17px/1.5 var(--sans); color: var(--tx2); display: none; }
+.show-notes .notes { display: block; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="deck"><div id="stage" class="k-hero">
+  <div class="bg bg-hero"><i></i></div><div class="bg bg-body"><i></i></div>
+  <div class="chrome brand">CSV<span class="arr">→</span>MySQL ETL</div>
+  <div class="chrome pill">2026</div>
+  <button class="chrome next" id="next" aria-label="Next slide"><span>→</span></button>
+{{SLIDES}}
+</div></div>
+<div class="hint" id="hint">→ or click to advance · F fullscreen · N notes</div>
+<div class="notes" id="notes"></div>
+<script>
+(() => {
+  const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+  const stage = $('#stage'), slides = $$('.slide'), NOTES = {{NOTES}};
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = -1, scale = 1, timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, reduce ? 0 : ms));
+  function fit() { scale = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${scale})`; }
+  addEventListener('resize', fit); fit();
+
+  // which code lines each callout explains (matched by text, so it follows the deck's own code)
+  const LINKS = {
+    5: [['import pandas', 'import mysql'], ['csv_text', '101,', '102,', '103,', '104,', '105,', '106,', '="""'], ['with open', 'f.write']],
+    6: [['read_csv'], ['RAW DATA', 'print(df'], ['read_csv', 'RAW DATA', 'print(df']],
+    7: [['drop_duplicates'], ['str.strip'], ['to_numeric', 'errors='], ['dropna', '> 0'], ['["total"]']],
+    8: [['connector.connect', 'host=', 'user=', 'password=', '=)', 'cursor = conn'], ['CREATE DATABASE', 'USE etl'], ['DROP TABLE'], ['PRIMARY KEY']],
+    9: [['insert_sql', 'INSERT INTO', '(order_id', 'VALUES'], ['executemany'], ['commit()']],
+    10: [['GROUP BY'], ['SUM('], ['ORDER BY'], ['print(', 'for row', 'Revenue: Rs', 'cursor.close', 'conn.close']],
+  };
+  const SCAN = [[0.0, 0.43], [0.455, 0.735], [0.755, 1.0]];       // slide 12: raw · cleaned · report regions of the output
+  const DROPS = [2, 3, 5];                                          // slide 11: raw rows the pipeline removes
+
+  // ── prepare each slide once: split titles, order the builds by reading position ──
+  slides.forEach((s) => {
+    $$('.title', s).forEach((t) => {
+      const hero = t.classList.contains('hero-title');
+      $$('.p span', t).forEach((sp) => {
+        const parts = hero ? [...sp.textContent] : sp.textContent.split(/(\s+)/);
+        sp.innerHTML = parts.map((w) => (/^\s+$/.test(w) ? w : `<span class="w"><b>${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b></span>`)).join('');
+      });
+    });
+    const pos = (e) => [parseFloat(e.style.top) || 0, parseFloat(e.style.left) || 0];
+    const cards = $$('[data-b="card"]', s).sort((a, b) => pos(a)[1] - pos(b)[1] || pos(a)[0] - pos(b)[0]);
+    const inside = (e, c) => { const [y, x] = pos(e), [cy, cx] = pos(c); return x >= cx - 2 && y >= cy - 2 && x < cx + parseFloat(c.style.width) && y < cy + parseFloat(c.style.height); };
+    cards.forEach((c, i) => c.style.setProperty('--d', 260 + i * 120));
+    let n = 0;
+    $$('[data-b="rise"]', s).sort((a, b) => pos(a)[0] - pos(b)[0] || pos(a)[1] - pos(b)[1]).forEach((e) => {
+      const host = cards.find((c) => inside(e, c));
+      e.style.setProperty('--d', host ? parseFloat(host.style.getPropertyValue('--d')) + 220 + (pos(e)[0] - pos(host)[0]) * 0.9 : 140 + n++ * 90);
+    });
+    $$('[data-b="rule"]', s).forEach((e) => e.style.setProperty('--d', 420));
+    $$('[data-b="pic"]', s).forEach((e) => e.style.setProperty('--d', 280));
+    const code = $('.codetext', s);
+    if (code) $$('.p.code', code).forEach((l, i) => l.style.setProperty('--d', 380 + i * 34));
+    $$('[data-b="callout"]', s).forEach((c, i) => c.style.setProperty('--d', 520 + i * 160));
+    $$('.tbl', s).forEach((t) => { const base = 300 + pos(t)[1] / 6; $$('.tr', t).forEach((r, i) => r.style.setProperty('--d', base + i * 70)); });
+    $$('.title', s).forEach((t) => $$('.w > b', t).forEach((b, i) => b.style.setProperty('--d', 60 + i * (t.classList.contains('hero-title') ? 38 : 70))));
+    // code ↔ callout links
+    const links = LINKS[+s.dataset.n];
+    if (links && code) {
+      const lines = $$('.p.code', code);
+      s._links = links.map((keys) => lines.filter((l) => { const tx = l.textContent.trim(); return tx && keys.some((k) => (k.startsWith('=') ? tx === k.slice(1) : tx.includes(k))); }));
+      $$('.callout', s).forEach((c, i) => {
+        c.addEventListener('mouseenter', () => focus(s, i, true));
+        c.addEventListener('mouseleave', () => focus(s, s._auto ?? -1, false));
+      });
+    }
+  });
+
+  function focus(s, i, manual) {
+    const code = $('.codetext', s); if (!code || !s._links) return;
+    $$('.p.code', code).forEach((l) => l.classList.remove('hl'));
+    $$('.callout', s).forEach((c, k) => c.classList.toggle('dim', i >= 0 && k !== i));
+    code.classList.toggle('focus', i >= 0);
+    if (i >= 0) (s._links[i] || []).forEach((l) => l.classList.add('hl'));
+    if (!manual) s._auto = i;
+  }
+
+  function count(el, to, ms, delay, fmt = (v) => String(v)) {
+    const from = 0; el.textContent = fmt(from);
+    later(() => { const t0 = performance.now(); const tick = (n) => { const k = Math.min(1, (n - t0) / ms); el.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, delay);
+  }
+
+  // ── per-slide live moments ──
+  const ENTER = {
+    11(s) {
+      const raw = $$('.tbl', s).sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left))[0];
+      const rows = $$('.tr', raw);
+      rows.forEach((r) => r.classList.remove('drop'));
+      DROPS.forEach((ri, k) => later(() => rows[ri] && rows[ri].classList.add('drop'), 1500 + k * 380));
+      const big = $$('.tb', s).find((t) => /units/.test(t.textContent));
+      if (big) { const sp = $('.p span', big); const txt = sp.dataset.t || (sp.dataset.t = sp.textContent); const m = txt.match(/(\d+) units\. Rs\. (\d+)\./);
+        if (m) { const u = +m[1], r = +m[2]; let a = 0, b = 0; const paint = () => (sp.textContent = `${a} units. Rs. ${b}.`);
+          later(() => { const t0 = performance.now(); const tick = (n) => { const k = Math.min(1, (n - t0) / 1300), e = 1 - Math.pow(1 - k, 3); a = Math.round(u * e); b = Math.round(r * e); paint(); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, 1700); paint(); } }
+    },
+    12(s) {
+      const scan = $('.scan', s); if (!scan) return;
+      scan.style.opacity = 0;
+      $$('.callout', s).forEach((c, i) => later(() => { const [a, b] = SCAN[i]; scan.style.top = a * 100 + '%'; scan.style.height = (b - a) * 100 + '%'; scan.style.opacity = 1; $$('.callout', s).forEach((x, k) => x.classList.toggle('dim', k !== i)); }, 900 + i * 1300));
+      later(() => { scan.style.opacity = 0; $$('.callout', s).forEach((x) => x.classList.remove('dim')); }, 900 + 3 * 1300 + 600);
+    },
+  };
+
+  function morphTitle(from, to) {
+    if (!from || !to || reduce) return;
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const fa = $('.p span', from), fb = $('.p span', to);
+    const k = parseFloat(getComputedStyle(fa).fontSize) / parseFloat(getComputedStyle(fb).fontSize);
+    const dx = (a.left - b.left) / scale, dy = (a.top + a.height / 2 - (b.top + b.height / 2)) / scale;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(k - 1) < 0.01) return;
+    to.style.transformOrigin = 'left center';
+    to.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})`, opacity: 0.0 }, { transform: 'none', opacity: 1 }],
+      { duration: 1000, easing: 'cubic-bezier(.16,1,.3,1)' });
+    from.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${-dx}px, ${-dy}px) scale(${1 / k})`, opacity: 0 }],
+      { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)', transformOrigin: 'left center' });
+  }
+
+  function go(n, push = true) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur) return;
+    timers.forEach(clearTimeout); timers = [];
+    const prev = slides[cur], next = slides[n];
+    // reset the incoming slide so its builds replay
+    next.classList.remove('built'); $$('.keep', next).forEach((e) => e.classList.remove('keep'));
+    $$('.title', next).forEach((t) => t.classList.remove('morphing'));
+    focus(next, -1, false); next._auto = -1;
+    // morph: the code card stays put between code slides; the title flies to its new place
+    if (prev) {
+      const pc = $('[data-morph="codecard"]', prev), nc = $('[data-morph="codecard"]', next);
+      if (pc && nc && pc.style.cssText === nc.style.cssText) nc.classList.add('keep');
+      const pt = $('[data-morph="title"]', prev), nt = $('[data-morph="title"]', next);
+      if (pt && nt) { nt.classList.add('morphing'); setTimeout(() => morphTitle(pt, nt), 0); }
+      prev.classList.remove('on', 'built'); prev.classList.add('leaving');
+      const p = prev; setTimeout(() => p.classList.remove('leaving'), 450);
+    }
+    stage.classList.toggle('k-hero', next.dataset.kind === 'hero'); stage.classList.toggle('k-body', next.dataset.kind !== 'hero');
+    next.classList.add('on');
+    void next.offsetWidth;                                   // commit the start state, then build
+    setTimeout(() => { void next.offsetWidth; next.classList.add('built'); }, 30);
+    // callouts light their code lines in turn, then all stay readable
+    const cs = $$('.callout', next);
+    if (next._links) { cs.forEach((c, i) => later(() => focus(next, i, false), 900 + i * 1150)); later(() => focus(next, -1, false), 900 + cs.length * 1150 + 400); }
+    ENTER[+next.dataset.n]?.(next);
+    cur = n;
+    $('#notes').textContent = NOTES[n] ? `${n + 1}. ${NOTES[n]}` : `${n + 1}. (no speaker notes)`;
+    if (push) history.replaceState(null, '', '#' + (n + 1));
+    $('#hint').style.opacity = n ? 0 : 1;
+  }
+
+  const btn = $('#next');
+  btn.addEventListener('click', (e) => { e.stopPropagation(); btn.classList.remove('tick'); void btn.offsetWidth; btn.classList.add('tick'); go(cur + 1); });
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('show-notes');
+  });
+  addEventListener('click', (e) => { if (e.button === 0 && !e.target.closest('.callout')) go(cur + 1); });
+  let tx = null; addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (e) => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+  addEventListener('hashchange', () => go((parseInt(location.hash.slice(1), 10) || 1) - 1, false));
+  go((parseInt(location.hash.slice(1), 10) || 1) - 1, false);
+})();
+</script>
+</body>
+</html>

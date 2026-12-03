@@ -524,6 +524,15 @@ def reel():
     return HTMLResponse(REEL_PAGE.replace("{v}", str(asset_version())))
 
 
+@app.get("/presentation")
+def presentation():
+    """The class presentation (CSV_to_MySQL_ETL_Pipeline6.pptx rebuilt as one offline HTML file, deck6/)."""
+    path = BASE_DIR / "deck6" / "index.html"
+    if not path.exists():
+        raise HTTPException(404, "The presentation hasn't been built yet.")
+    return FileResponse(path, media_type="text/html")
+
+
 @app.get("/deck")
 def deck():
     """The presentation (one offline HTML file), served from the site as well."""
